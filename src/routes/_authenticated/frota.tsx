@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowLeft, Boxes, Building2, Camera, CarFront, ChevronRight, Copy, History, MapPin, Package, Plus, QrCode, RefreshCw, Search, Trash2, Truck, Wrench, X } from "lucide-react";
+import { Boxes, Building2, Camera, CarFront, ChevronRight, Copy, History, MapPin, Package, Plus, QrCode, RefreshCw, Search, Trash2, Truck, Wrench, X } from "lucide-react";
 import { toast } from "sonner";
 import * as XLSX from "xlsx";
 import { supabase } from "@/integrations/supabase/client";
@@ -836,61 +836,75 @@ function CentralFrotaPage() {
   ] as const;
 
   return (
-    <div className="min-h-screen bg-background">
-      <header className="sticky top-0 z-20 border-b border-border/70 bg-background/90 shadow-sm backdrop-blur-xl">
-        <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div className="flex min-w-0 items-center gap-3">
-              <div className="relative flex size-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-primary/70 text-primary-foreground shadow-lg shadow-primary/20 ring-1 ring-white/20">
-                <Truck className="size-6" />
-              </div>
-              <div className="min-w-0">
-                <div className="mb-1 flex flex-wrap items-center gap-2">
-                  <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-muted-foreground">Central OS</p>
-                  <span className="rounded-full border border-primary/20 bg-primary/5 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-primary">Gestão de equipamentos</span>
-                </div>
-                <h1 className="truncate text-2xl font-extrabold tracking-tight text-foreground sm:text-[1.7rem]">Central Frota</h1>
-                <p className="mt-0.5 hidden text-xs text-muted-foreground sm:block">Controle de frotas, dispositivos e instalações</p>
-              </div>
-            </div>
-            <div className="flex w-full gap-2 sm:w-auto">
-              <Button className="flex-1 sm:flex-none" variant="outline" size="sm" onClick={() => window.history.back()}><ArrowLeft className="mr-1 size-4" /> Voltar</Button>
-              <Button className="flex-1 sm:flex-none" variant="outline" size="sm" onClick={() => void load()} disabled={loading}><RefreshCw className="mr-1 size-4" /> Atualizar</Button>
-            </div>
+    <div className="min-h-screen bg-[#002b25] text-white [&_.text-muted-foreground]:!text-white/75 [&_.bg-card]:!text-card-foreground [&_.bg-background]:!text-foreground [&_.bg-muted]:!text-foreground">
+      <header className="sticky top-0 z-20 border-b border-blue-900/20 bg-gradient-to-r from-blue-800 via-blue-700 to-indigo-700 text-white shadow-lg shadow-blue-950/10">
+        <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-4 sm:px-6">
+          <div className="flex min-w-0 flex-1 items-center gap-3">
+            <div className="grid size-12 shrink-0 place-items-center rounded-2xl border border-white/20 bg-white/15 shadow-inner shadow-white/10"><Truck className="size-7 text-white" /></div>
+            <div className="min-w-0"><p className="text-[11px] font-bold uppercase tracking-[0.18em] text-blue-100">Central OS · Gestão de equipamentos</p><h1 className="truncate text-xl font-extrabold tracking-tight sm:text-2xl">Central Frota</h1><p className="hidden text-xs text-blue-100/90 sm:block">Frotas, componentes, instalações e controle de estoque</p></div>
           </div>
+          <Button className="shrink-0 border-white/30 bg-white/10 text-white hover:bg-white/20 hover:text-white" variant="outline" size="sm" onClick={() => void load()} disabled={loading}><RefreshCw className="mr-1 size-4" /> Atualizar</Button>
         </div>
       </header>
 
       <main className="mx-auto max-w-7xl space-y-5 px-4 py-6 sm:px-6">
         <section className="grid gap-3 sm:grid-cols-3">
-          <div className="rounded-2xl border bg-card p-4"><p className="text-sm text-muted-foreground">Frotas cadastradas</p><p className="mt-1 text-3xl font-bold tabular-nums">{fleets.length}</p></div>
-          <div className="rounded-2xl border bg-card p-4"><p className="text-sm text-muted-foreground">Componentes registrados</p><p className="mt-1 text-3xl font-bold tabular-nums">{components.length}</p></div>
-          <div className="rounded-2xl border bg-card p-4"><p className="text-sm text-muted-foreground">Instalações ativas</p><p className="mt-1 text-3xl font-bold tabular-nums">{activeInstallations.length}</p></div>
+          <div className="relative overflow-hidden rounded-2xl border border-blue-200 bg-gradient-to-br from-blue-50 to-blue-100/70 p-4 shadow-sm dark:border-blue-900/70 dark:from-blue-950/60 dark:to-blue-900/30"><div className="flex items-center justify-between gap-3"><div><p className="text-sm font-semibold text-blue-800 dark:text-blue-200">Frotas cadastradas</p><p className="mt-1 text-3xl font-extrabold tabular-nums text-blue-950 dark:text-white">{fleets.length}</p></div><div className="grid size-12 place-items-center rounded-xl bg-blue-600 text-white shadow-md shadow-blue-900/20"><CarFront className="size-6" /></div></div><div className="absolute -bottom-7 -right-4 size-24 rounded-full bg-blue-500/10" /></div>
+          <div className="relative overflow-hidden rounded-2xl border border-purple-200 bg-gradient-to-br from-purple-50 to-purple-100/70 p-4 shadow-sm dark:border-purple-900/70 dark:from-purple-950/60 dark:to-purple-900/30"><div className="flex items-center justify-between gap-3"><div><p className="text-sm font-semibold text-purple-800 dark:text-purple-200">Componentes registrados</p><p className="mt-1 text-3xl font-extrabold tabular-nums text-purple-950 dark:text-white">{components.length}</p></div><div className="grid size-12 place-items-center rounded-xl bg-purple-600 text-white shadow-md shadow-purple-900/20"><Boxes className="size-6" /></div></div><div className="absolute -bottom-7 -right-4 size-24 rounded-full bg-purple-500/10" /></div>
+          <div className="relative overflow-hidden rounded-2xl border border-green-200 bg-gradient-to-br from-green-50 to-green-100/70 p-4 shadow-sm dark:border-green-900/70 dark:from-green-950/60 dark:to-green-900/30"><div className="flex items-center justify-between gap-3"><div><p className="text-sm font-semibold text-green-800 dark:text-green-200">Instalações ativas</p><p className="mt-1 text-3xl font-extrabold tabular-nums text-green-950 dark:text-white">{activeInstallations.length}</p></div><div className="grid size-12 place-items-center rounded-xl bg-green-600 text-white shadow-md shadow-green-900/20"><Wrench className="size-6" /></div></div><div className="absolute -bottom-7 -right-4 size-24 rounded-full bg-green-500/10" /></div>
         </section>
 
-        <nav className="flex flex-wrap gap-2" aria-label="Seções do Central Frota">
+        <nav className="grid grid-cols-2 gap-2 sm:grid-cols-4 xl:grid-cols-6" aria-label="Seções do Central Frota">
           {tabs.map(item => {
+            const selected = tab === item.id;
             const palette = {
-              blue: tab === item.id
-                ? "border-blue-700 bg-blue-700 text-white hover:bg-blue-800"
-                : "border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100 dark:border-blue-900 dark:bg-blue-950/40 dark:text-blue-300 dark:hover:bg-blue-950/70",
-              purple: tab === item.id
-                ? "border-purple-700 bg-purple-700 text-white hover:bg-purple-800"
-                : "border-purple-200 bg-purple-50 text-purple-700 hover:bg-purple-100 dark:border-purple-900 dark:bg-purple-950/40 dark:text-purple-300 dark:hover:bg-purple-950/70",
-              green: tab === item.id
-                ? "border-green-700 bg-green-700 text-white hover:bg-green-800"
-                : "border-green-200 bg-green-50 text-green-700 hover:bg-green-100 dark:border-green-900 dark:bg-green-950/40 dark:text-green-300 dark:hover:bg-green-950/70",
-              amber: tab === item.id
-                ? "border-amber-600 bg-amber-600 text-white hover:bg-amber-700"
-                : "border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-300 dark:hover:bg-amber-950/70",
-              cyan: tab === item.id
-                ? "border-cyan-700 bg-cyan-700 text-white hover:bg-cyan-800"
-                : "border-cyan-200 bg-cyan-50 text-cyan-700 hover:bg-cyan-100 dark:border-cyan-900 dark:bg-cyan-950/40 dark:text-cyan-300 dark:hover:bg-cyan-950/70",
-              slate: tab === item.id
-                ? "border-slate-700 bg-slate-700 text-white hover:bg-slate-800"
-                : "border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-300 dark:hover:bg-slate-800",
+              blue: selected
+                ? "border-blue-700 bg-blue-700 text-white shadow-blue-900/15"
+                : "border-blue-200/80 bg-card text-blue-800 hover:border-blue-400 hover:bg-blue-50/80 dark:border-blue-900/60 dark:text-blue-300 dark:hover:bg-blue-950/30",
+              purple: selected
+                ? "border-purple-700 bg-purple-700 text-white shadow-purple-900/15"
+                : "border-purple-200/80 bg-card text-purple-800 hover:border-purple-400 hover:bg-purple-50/80 dark:border-purple-900/60 dark:text-purple-300 dark:hover:bg-purple-950/30",
+              green: selected
+                ? "border-green-700 bg-green-700 text-white shadow-green-900/15"
+                : "border-green-200/80 bg-card text-green-800 hover:border-green-400 hover:bg-green-50/80 dark:border-green-900/60 dark:text-green-300 dark:hover:bg-green-950/30",
+              amber: selected
+                ? "border-amber-600 bg-amber-600 text-white shadow-amber-900/15"
+                : "border-amber-200/80 bg-card text-amber-800 hover:border-amber-400 hover:bg-amber-50/80 dark:border-amber-900/60 dark:text-amber-300 dark:hover:bg-amber-950/30",
+              cyan: selected
+                ? "border-cyan-700 bg-cyan-700 text-white shadow-cyan-900/15"
+                : "border-cyan-200/80 bg-card text-cyan-800 hover:border-cyan-400 hover:bg-cyan-50/80 dark:border-cyan-900/60 dark:text-cyan-300 dark:hover:bg-cyan-950/30",
+              slate: selected
+                ? "border-slate-700 bg-slate-700 text-white shadow-slate-900/15"
+                : "border-slate-200 bg-card text-slate-700 hover:border-slate-400 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800/70",
             }[item.color];
-            return <Button key={item.id} size="sm" variant="outline" className={palette} onClick={() => { setTab(item.id as typeof tab); setSearch(""); }}><item.icon className="mr-1 size-4" />{item.label}</Button>;
+            const count = item.id === "frotas" ? fleets.length
+              : item.id === "componentes" ? components.length
+              : item.id === "instalacoes" || item.id === "historico" ? installations.length
+              : item.id === "estoque" ? stockMovements.length
+              : transfers.length;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                aria-pressed={selected}
+                onClick={() => { setTab(item.id as typeof tab); setSearch(""); }}
+                className={["group relative flex min-h-[68px] min-w-0 items-center gap-3 overflow-hidden rounded-xl border px-3 py-3 text-left shadow-sm transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2", palette, selected ? "shadow-md" : ""].join(" ")}
+              >
+                <span className={["grid size-10 shrink-0 place-items-center rounded-lg transition-colors", selected ? "bg-white/15 text-white" : "bg-current/10"].join(" ")}>
+                  <item.icon className="size-5" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-bold leading-5">{item.label}</span>
+                  <span className={["mt-0.5 block text-[11px] font-medium", selected ? "text-white/80" : "text-muted-foreground"].join(" ")}>
+                    {selected ? "Seção selecionada" : "Abrir seção"}
+                  </span>
+                </span>
+                <span className={["inline-flex h-7 min-w-7 shrink-0 items-center justify-center rounded-full px-2 text-xs font-extrabold tabular-nums", selected ? "bg-white/20 text-white" : "bg-muted text-foreground"].join(" ")}>
+                  {count}
+                </span>
+                {selected && <span className="absolute inset-x-0 bottom-0 h-1 bg-white/35" />}
+              </button>
+            );
           })}
         </nav>
 
