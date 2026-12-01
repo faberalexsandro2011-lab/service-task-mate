@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { checkTenantProvisioningReadiness, listTenantProvisioningEvents, requestTenantProvisioning, reviewTenantProvisioning } from "@/lib/saas-provisioning.functions";
+import { checkTenantProvisioningReadiness, listTenantProvisioningEvents, requestTenantProvisioning, reviewTenantProvisioning, saveSaasAdminMutation } from "@/lib/saas-provisioning.functions";
 
 type Plano = {
   id: string;
@@ -150,6 +150,15 @@ function SaasAdminHome() {
 
   const client = useMemo(() => createSaasAuthClient(), []);
 
+  async function persistAdminMutation(action: "empresa" | "plano" | "assinatura", payload: Record<string, unknown>, entityId: string | null = null) {
+    if (!client) return { ok: false as const, error: "Banco de controle não configurado." };
+    const { data, error } = await client.auth.getSession();
+    const accessToken = data.session?.access_token;
+    if (error || !accessToken) return { ok: false as const, error: "Sessão administrativa não encontrada. Entre novamente." };
+    return saveSaasAdminMutation({ data: { action, payload, entityId, accessToken } });
+  }
+
+
   const loadProvisioningQueue = useCallback(async () => {
     if (!client) { setQueueError("Banco de controle não configurado."); setQueueLoading(false); return; }
     setQueueLoading(true);
@@ -216,11 +225,8 @@ function SaasAdminHome() {
       limite_usuarios: planUsuarios.trim() === "" ? null : Number(planUsuarios),
       limite_unidades: planUnidades.trim() === "" ? null : Number(planUnidades), ativo: planAtivo,
     };
-    const query = editingPlanId
-      ? client.from("planos").update(payload).eq("id", editingPlanId)
-      : client.from("planos").insert(payload);
-    const { error } = await query;
-    if (error) { setPlanError(error.code === "23505" ? "Esse código já está cadastrado." : "Não foi possível salvar: " + error.message); setSavingPlan(false); return; }
+    const result = await persistAdminMutation("plano", payload, editingPlanId);
+    if (!result.ok) { setPlanError(result.error); setSavingPlan(false); return; }
     resetPlanForm(); setShowPlanForm(false); setSavingPlan(false); await loadPlanos();
   }
 
@@ -290,23 +296,16 @@ function SaasAdminHome() {
     }
 
     const normalizedSlug = slug.trim().toLowerCase();
-    const { error } = await client.from("empresas").insert({
+    const result = await persistAdminMutation("empresa", {
       nome_legal: nomeLegal.trim(),
       nome_exibicao: nomeExibicao.trim(),
       slug: normalizedSlug,
       documento_fiscal: documentoFiscal.trim() || null,
       email_administrativo: emailAdministrativo.trim().toLowerCase(),
-      status: "provisionando",
     });
 
-    if (error) {
-      setCreateError(
-        error.code === "23505"
-          ? "Esse identificador já está em uso. Escolha outro."
-          : error.code === "42501"
-            ? "O banco recusou o cadastro pelas políticas de segurança."
-            : `Não foi possível cadastrar: ${error.message}`,
-      );
+    if (!result.ok) {
+      setCreateError(result.error);
       setSaving(false);
       return;
     }
@@ -375,14 +374,9 @@ function SaasAdminHome() {
       referencia_pagamento: assinaturaReferencia.trim() || null,
       cancelada_em: assinaturaStatus === "cancelada" ? new Date().toISOString() : null,
     };
-    const query = editingAssinaturaId
-      ? client.from("assinaturas").update(payload).eq("id", editingAssinaturaId)
-      : client.from("assinaturas").insert(payload);
-    const { error } = await query;
-    if (error) {
-      setAssinaturaError(error.code === "42501"
-        ? "O banco ainda não autorizou o acesso a assinaturas. É necessário configurar as políticas RLS."
-        : "Não foi possível salvar: " + error.message);
+    const result = await persistAdminMutation("assinatura", payload, editingAssinaturaId);
+    if (!result.ok) {
+      setAssinaturaError(result.error);
       setSavingAssinatura(false); return;
     }
     resetAssinaturaForm(); setShowAssinaturaForm(false); setSavingAssinatura(false); await loadAssinaturas();
