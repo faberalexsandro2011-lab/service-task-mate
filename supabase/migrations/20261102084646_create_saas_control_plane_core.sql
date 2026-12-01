@@ -79,7 +79,7 @@ create table public.eventos_provisionamento (
   finalizado_em timestamptz,
   constraint eventos_provisionamento_check check (finalizado_em is null or finalizado_em >= iniciado_em),
   constraint eventos_provisionamento_tentativa_check check (tentativa > 0),
-  constraint eventos_provisionamento_status_check check (status in ('iniciado','concluido','falhou','repetido'))
+  constraint eventos_provisionamento_status_check check (status in ('iniciado','aprovado','rejeitado','concluido','falhou','repetido'))
 );
 
 create table public.auditoria_plataforma (
