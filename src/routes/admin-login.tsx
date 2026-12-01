@@ -64,6 +64,18 @@ function AdminLogin() {
     setMessage("Informe o código atual do aplicativo autenticador.");
   }
 
+  async function requestPasswordReset() {
+    if (!client) { setMessage("Conexão isolada do SaaS não configurada neste preview."); return; }
+    setBusy(true); setMessage("");
+    const { error } = await client.auth.resetPasswordForEmail(ADMIN_EMAIL, {
+      redirectTo: "https://service-task-mate-git-feature-comercial-mult-5d6bdb-alexsandro5.vercel.app/admin-auth",
+    });
+    setBusy(false);
+    setMessage(error
+      ? "Não foi possível solicitar a recuperação agora. Verifique a configuração de e-mail do ambiente Preview."
+      : "Se a conta estiver habilitada para recuperação, enviaremos um link ao e-mail administrativo cadastrado. Confira também o spam.");
+  }
+
   async function verifyCode(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!client || !factorId || !challengeId || !/^\d{6,8}$/.test(code)) {
