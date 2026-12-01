@@ -102,6 +102,7 @@ function AdminLogin() {
         <div className="grid gap-1.5"><Label htmlFor="admin-email">E-mail</Label><Input id="admin-email" type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} /></div>
         <div className="grid gap-1.5"><Label htmlFor="admin-password">Senha</Label><Input id="admin-password" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} /></div>
         <Button type="submit" disabled={busy} className="w-full">{busy ? "Validando..." : "Continuar"}</Button>
+        <Button type="button" variant="outline" disabled={busy} onClick={requestPasswordReset} className="w-full">{busy ? "Aguarde..." : "Esqueci minha senha"}</Button>
       </form> : <form onSubmit={verifyCode} className="mt-6 grid gap-4">
         <div className="grid gap-1.5"><Label htmlFor="admin-totp">Código do autenticador</Label><Input id="admin-totp" inputMode="numeric" autoComplete="one-time-code" maxLength={8} placeholder="000000" required value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} /></div>
         <Button type="submit" disabled={busy} className="w-full">{busy ? "Verificando..." : "Verificar e entrar"}</Button>
