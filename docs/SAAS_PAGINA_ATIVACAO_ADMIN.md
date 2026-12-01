@@ -1,48 +1,56 @@
 # Página de ativação do administrador SaaS
 
-## Implementação nesta branch
+## Implementação observada nesta branch
 
 - Rota: `/admin-auth` (`src/routes/admin-auth.tsx`).
-- Projeto de identidade esperado: Supabase descartável `kjdkciptyrgarhfvmzxq`.
+- Projeto de autenticação esperado nesta branch: CM_TRANSPORTE, Supabase `kjdkciptyrgarhfvmzxq`.
 - A página cria um cliente Supabase independente e não importa o cliente operacional do Central OS.
-- A identidade aceita nesta primeira etapa é `faber.alexsandro2011@gmail.com`.
-- O fluxo valida o link de convite (OTP/hash ou PKCE), confere a identidade e permite definir a senha.
+- A identidade administrativa permitida nesta etapa está restrita a `faber.alexsandro2011@gmail.com`.
+- O fluxo trata retorno por fragmento de sessão, token hash/OTP e PKCE.
+- Confere a identidade autenticada antes de continuar.
+- Permite definir senha no fluxo de convite e retomar a ativação com a senha já cadastrada.
 - Não existe cadastro público nesta página.
 - Nenhuma chave `service_role` é utilizada no navegador.
 
-## Variáveis necessárias no ambiente de preview isolado
+## Variáveis de ambiente
 
-Configurar somente no ambiente de preview da branch SaaS:
+A página utiliza exclusivamente:
+- `VITE_SAAS_CONTROL_SUPABASE_URL`
+- `VITE_SAAS_CONTROL_SUPABASE_PUBLISHABLE_KEY`
 
-- `VITE_SAAS_CONTROL_SUPABASE_URL=https://kjdkciptyrgarhfvmzxq.supabase.co`
-- `VITE_SAAS_CONTROL_SUPABASE_PUBLISHABLE_KEY=<publishable key do projeto descartável>`
+Essas variáveis devem apontar para o CM_TRANSPORTE no ambiente de preview autorizado. Não reutilizar as variáveis operacionais `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY`.
 
-A chave publicável pode estar no navegador; nunca configurar `service_role`, secret key ou senha de banco em variável `VITE_*`.
+A chave publishable pode estar no navegador. Nunca colocar service-role, secret key, senha de banco ou token administrativo em variável `VITE_*`.
 
-Não reutilizar as variáveis `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY` do Central OS operacional para esta página.
+## Callback — pendência identificada
 
-## Configuração do Supabase Auth — ainda depende do deploy de preview
+O código atual contém uma URL fixa de preview em `ADMIN_AUTH_CALLBACK`. Isso não é adequado para múltiplos previews e ambientes. Antes de usar o fluxo em outro ambiente, o callback deve ser derivado de uma origem explicitamente permitida/configurada por ambiente, com validação contra allowlist. Não aceitar URL arbitrária fornecida pelo usuário.
 
-O endereço `https://kjdkciptyrgarhfvmzxq.supabase.co` é o endpoint da API Supabase, não é o site da aplicação e não deve ser usado como destino de navegação do convite.
+A configuração do Supabase Auth deve permitir somente a URL HTTPS exata do callback do ambiente de teste. Não usar wildcard amplo, localhost ou domínio de produção nesta etapa. A URL fixa ainda não foi corrigida.
 
-Depois de existir uma URL HTTPS real para o preview da branch:
+## MFA — implementação parcial existente
 
-1. Definir **Site URL** para a origem HTTPS do preview SaaS.
-2. Adicionar em **Redirect URLs** a URL exata do callback, por exemplo `https://<host-do-preview>/admin-auth`.
-3. Garantir que o template de convite redirecione para essa rota (ou que o convite seja enviado com esse `redirectTo`).
-4. Somente então reenviar o convite e testar a ativação.
+O código já implementa:
+- consulta de fatores TOTP;
+- cadastro de novo fator e apresentação de QR Code/segredo para configuração;
+- desafio e verificação de código;
+- conferência de que a sessão alcançou AAL2;
+- desafio de fator já verificado ao retomar a ativação.
 
-Não usar `localhost`, domínio do Central OS operacional ou domínio de produção nesta etapa. Não adicionar curingas amplos à allowlist.
+O login administrativo em `/admin-login` também exige fator TOTP verificado e AAL2 antes de encaminhar ao painel.
 
-## MFA — etapa posterior obrigatória
+Isso comprova a existência de código para o fluxo principal, mas não comprova o funcionamento ponta a ponta em ambiente real. Não afirmar que MFA está totalmente homologado.
 
-A página ainda não habilita MFA. Após a ativação da conta:
-- implementar tela de cadastro e desafio TOTP;
-- exigir AAL2 antes de abrir o painel administrativo;
-- aplicar autorização no servidor e no banco de controle;
-- manter RLS fechada até concluir a política de autorização;
-- testar recuperação, revogação de sessão e auditoria.
+## Recuperação e testes pendentes
+
+- Testar convite e ativação de ponta a ponta, incluindo links expirados e repetidos.
+- Testar recuperação de senha; embora o callback reconheça `recovery`, ainda é necessário validar o fluxo completo.
+- Definir e testar recuperação de fator TOTP perdido, sem deixar a conta permanentemente sem MFA.
+- Testar revogação de sessões e fatores, reautenticação e auditoria.
+- Validar callback por ambiente e allowlist de URLs.
+- Verificar autorização no servidor e políticas do banco antes de liberar o painel.
+- Confirmar que segredos não aparecem no bundle, logs ou respostas.
 
 ## Status
 
-Código adicionado à branch `feature/comercial-multiempresa`. Nenhum deploy, domínio, DNS, alteração de produção, política RLS ou configuração de MFA foi executado.
+A implementação de senha e MFA TOTP está parcialmente presente na branch, com homologação ponta a ponta pendente. Nenhum convite foi enviado nesta revisão. Nenhuma configuração do Supabase Auth, variável de ambiente, policy, credencial ou deployment foi alterada.
