@@ -5,6 +5,7 @@ import { KeyRound, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { resetPlatformAdminTotp } from "@/lib/admin-mfa-recovery.functions";
 
 const ADMIN_EMAIL = "faber.alexsandro2011@gmail.com";
 const ADMIN_AUTH_CALLBACK = "https://service-task-mate-git-feature-comercial-mult-5d6bdb-alexsandro5.vercel.app/admin-auth";
@@ -266,11 +267,26 @@ function AdminAuthCallback() {
       return;
     }
 
+    const { data: sessionData } = await client.auth.getSession();
+    const accessToken = sessionData.session?.access_token;
+    if (!accessToken) {
+      setBusy(false);
+      setMessage("A senha foi atualizada, mas a sessão de recuperação expirou. Solicite um novo link para concluir a troca do autenticador.");
+      return;
+    }
+
+    const recovery = await resetPlatformAdminTotp({ data: { accessToken } });
+    if (!recovery.ok) {
+      setBusy(false);
+      setMessage(`A senha foi atualizada, mas a troca do autenticador não foi concluída: ${recovery.error}`);
+      return;
+    }
+
     setPassword("");
     setConfirmPassword("");
     await client.auth.signOut();
     setStatus("saved");
-    setMessage("A senha foi atualizada. O autenticador TOTP existente foi preservado; use-o no próximo acesso.");
+    setMessage("Senha atualizada e autenticador antigo removido. Entre novamente para cadastrar o novo autenticador no seu celular.");
   }
 
   async function enrollMfa() {
