@@ -1,0 +1,5 @@
+-- Retired historical migration slot.
+-- The CM_TRANSPORTE test transport schema was removed after its data and tables
+-- were intentionally retired. No ct_* tables are required by the SaaS control
+-- plane. Keep this versioned no-op so a fresh bootstrap follows the database's
+-- migration history without recreating the deleted transport test subsystem.
