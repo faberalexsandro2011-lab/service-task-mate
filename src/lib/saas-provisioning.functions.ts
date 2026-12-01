@@ -192,3 +192,50 @@ export const checkTenantProvisioningReadiness = createServerFn({ method: "POST" 
     ];
     return { ok: true as const, ready: false as const, checks, message: "Verificação concluída. Existem etapas pendentes; nenhuma instância foi criada." };
   });
+
+
+export const saveSaasAdminMutation = createServerFn({ method: "POST" })
+  .inputValidator((value) => z.object({
+    action: z.enum(["empresa", "plano", "assinatura"]),
+    entityId: z.string().uuid().nullable(),
+    payload: z.record(z.unknown()),
+    accessToken: z.string().min(20),
+  }).parse(value))
+  .handler(async ({ data }) => {
+    const token = data.accessToken;
+    if (token.split(".").length !== 3) {
+      return { ok: false as const, error: "Sessão administrativa ausente. Entre novamente." };
+    }
+    const url = process.env.SAAS_CONTROL_SUPABASE_URL ?? process.env.VITE_SAAS_CONTROL_SUPABASE_URL;
+    const publishableKey = process.env.SAAS_CONTROL_SUPABASE_PUBLISHABLE_KEY ?? process.env.VITE_SAAS_CONTROL_SUPABASE_PUBLISHABLE_KEY;
+    const secretKey = process.env.SAAS_CONTROL_SUPABASE_SECRET_KEY;
+    if (!url || !publishableKey || !secretKey) {
+      return { ok: false as const, error: "Credenciais seguras do servidor não configuradas." };
+    }
+    const authClient = createClient(url, publishableKey, {
+      global: { headers: { Authorization: `Bearer ${token}` } },
+      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+    });
+    const { data: authData, error: authError } = await authClient.auth.getClaims(token);
+    const claims = authData?.claims as Record<string, unknown> | undefined;
+    if (authError || claims?.email !== PLATFORM_ADMIN_EMAIL || claims?.aal !== "aal2" || typeof claims.sub !== "string") {
+      return { ok: false as const, error: "Acesso negado. Administrador da plataforma com MFA AAL2 é obrigatório." };
+    }
+    const admin = createClient(url, secretKey, {
+      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+    });
+    const rpcByAction = {
+      empresa: { name: "saas_admin_salvar_empresa", args: { p_payload: data.payload, p_ator_id: claims.sub } },
+      plano: { name: "saas_admin_salvar_plano", args: { p_payload: data.payload, p_plano_id: data.entityId, p_ator_id: claims.sub } },
+      assinatura: { name: "saas_admin_salvar_assinatura", args: { p_payload: data.payload, p_assinatura_id: data.entityId, p_ator_id: claims.sub } },
+    } as const;
+    const operation = rpcByAction[data.action];
+    const { data: result, error } = await admin.rpc(operation.name, operation.args as never);
+    if (error || !result || result.ok !== true || typeof result.id !== "string") {
+      console.error("[SaaS admin] Atomic mutation failed:", error?.code);
+      return { ok: false as const, error: error?.code === "23505"
+        ? "Já existe um registro com esse identificador."
+        : "Não foi possível salvar a alteração e sua auditoria na mesma transação." };
+    }
+    return { ok: true as const, id: result.id };
+  });
