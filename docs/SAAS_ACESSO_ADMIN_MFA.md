@@ -1,82 +1,76 @@
-# SaaS Central OS — Acesso seguro do administrador da plataforma
+# SaaS Central OS — acesso seguro do administrador da plataforma
 
 ## 1. Objetivo
 
-Definir o acesso administrativo ao painel SaaS da plataforma Central OS, separado dos acessos Gestor Central, ADM de Unidade e Técnico das empresas clientes.
+Definir o acesso administrativo ao painel SaaS, separado dos acessos Gestor Central, ADM de Unidade e Técnico das empresas clientes.
 
-## 2. Decisão recomendada
+O plano de controle da plataforma está no projeto Supabase `CM_TRANSPORTE` (`kjdkciptyrgarhfvmzxq`). A autenticação administrativa usa cliente Supabase próprio, separado do cliente operacional do Central OS.
 
-- Criar uma identidade administrativa exclusiva da plataforma.
-- Não reutilizar automaticamente o usuário Gestor Central de uma empresa cliente.
-- Exigir MFA (preferencialmente TOTP por aplicativo autenticador) para administradores da plataforma.
-- Não habilitar cadastro público de administradores.
-- Criar o primeiro administrador por procedimento controlado, com convite e validação.
-- Usar sessão com expiração e revogação; aplicar reautenticação para ações críticas.
-- Registrar login, falhas relevantes e operações administrativas em auditoria.
+## 2. Estado atual observado no código
 
-## 3. Arquitetura de autenticação
+Na branch `feature/comercial-multiempresa`:
+- existe identidade administrativa restrita ao endereço autorizado no código;
+- existe login por senha;
+- existe cadastro e verificação de fator TOTP na rota de ativação;
+- existe desafio MFA no login e verificação de AAL2 antes do acesso ao painel;
+- existe retomada de ativação com senha já cadastrada;
+- o callback de ativação ainda contém URL fixa de preview.
 
-1. O navegador acessa o domínio reservado ao painel da plataforma.
-2. O backend valida a identidade e o papel administrativo.
-3. O MFA é validado antes de liberar o painel.
-4. O backend emite/valida uma sessão segura, com cookies HttpOnly, Secure e política SameSite apropriada quando aplicável.
-5. Cada operação administrativa valida autorização no servidor; ocultar botões não é controle de segurança.
-6. Ações críticas exigem MFA recente, confirmação explícita e justificativa.
+Esses itens são implementação de código, não evidência de homologação. Convite, login, MFA, recuperação e revogação ainda precisam de testes reais controlados.
 
-A implementação final deve escolher um provedor de identidade adequado e validar os fluxos de recuperação, revogação e auditoria.
+## 3. Requisitos obrigatórios
 
-## 4. Papéis iniciais
+- MFA TOTP obrigatório para administradores da plataforma.
+- Verificação AAL2 no servidor para toda operação administrativa sensível; não confiar apenas em guarda de rota ou estado do navegador.
+- Cadastro administrativo fechado, sem signup público.
+- Identidade e papel de plataforma separados de qualquer papel de empresa cliente.
+- Sessões com expiração, revogação e reautenticação para ações críticas.
+- Auditoria de logins relevantes, recuperação e ações administrativas.
+- Nenhuma senha, código MFA, token ou segredo em logs ou metadados de auditoria.
+- Segredos de infraestrutura guardados somente no servidor/cofre.
 
-### Administrador da plataforma
-- gerencia empresas, planos, assinaturas e instâncias;
-- administra operadores;
-- executa ações críticas autorizadas;
-- consulta auditoria.
+## 4. Fluxo principal esperado
 
-### Operador de provisionamento (futuro)
-- acompanha e executa provisionamentos;
-- não administra operadores nem políticas globais;
-- não recebe acesso irrestrito aos dados operacionais dos clientes.
+1. Administrador recebe convite controlado.
+2. Callback validado por allowlist e ambiente.
+3. Identidade é conferida no servidor.
+4. Administrador define ou confirma a senha.
+5. Administrador cadastra fator TOTP, se ainda não houver fator verificado.
+6. Um desafio é concluído e a sessão alcança AAL2.
+7. Login futuro exige senha e fator TOTP; o painel só é liberado após AAL2.
+8. Cada ação privilegiada valida autorização no servidor e registra auditoria.
 
-### Auditor (futuro)
-- somente leitura de trilhas e relatórios;
-- sem provisionar, suspender ou alterar instâncias.
+## 5. Recuperação e contingência
 
-Na primeira versão, pode existir somente o Administrador da plataforma. A estrutura deve permitir separar esses papéis posteriormente.
+A recuperação da senha e a recuperação do segundo fator são processos distintos.
 
-## 5. Proteções obrigatórias
+- Definir procedimento de recuperação de senha com link temporário, callback permitido e auditoria.
+- Definir recuperação de TOTP perdido, com validação reforçada de identidade, revogação do fator antigo e novo enrollment.
+- Não remover MFA permanentemente como atalho de recuperação.
+- Avaliar uma segunda identidade de emergência, individual, protegida e não compartilhada.
+- Revogar sessões e fatores comprometidos.
+- Registrar responsável, motivo, horário e resultado sem incluir códigos ou tokens.
 
-- MFA obrigatório para administrador.
-- Recuperação de conta controlada e auditada.
-- Sem senha padrão ou credenciais compartilhadas.
-- Limite e monitoramento de tentativas de login.
-- Revogação de sessões e dispositivos.
-- Reautenticação antes de suspensão, encerramento, restauração ou rotação de credenciais.
-- Auditoria sem registrar senha, código MFA, token ou segredo.
-- Segredos de infraestrutura guardados no servidor/cofre.
-- Acesso de emergência (break-glass), se necessário, com uso excepcional, alerta e auditoria.
+O código atual reconhece o tipo de callback `recovery`, mas isso não comprova recuperação completa da senha ou do TOTP. A recuperação de segundo fator permanece pendente de especificação, implementação e teste.
 
-## 6. Recuperação e contingência
+## 6. Callback por ambiente
 
-- Definir previamente quem pode recuperar o administrador.
-- Guardar códigos de recuperação de MFA em local seguro, fora do banco operacional.
-- Testar recuperação sem desabilitar MFA permanentemente.
-- Se houver administrador único, planejar uma segunda identidade de emergência protegida e não compartilhada.
-- Toda recuperação deve registrar responsável, motivo, data e resultado.
+A URL de retorno não deve ser uma constante fixa de preview. Deve ser configurada por ambiente e validada contra uma allowlist explícita. O Supabase Auth deve aceitar somente a URL HTTPS exata de cada ambiente autorizado. Não aceitar redirect arbitrário, wildcard amplo ou domínio de produção no ambiente de teste.
 
-## 7. Checklist de aceite
+## 7. Checklist de homologação
 
-- [ ] Domínio do painel definido.
-- [ ] Provedor de identidade definido.
-- [ ] MFA obrigatório e testado.
-- [ ] Primeiro administrador criado por convite controlado.
-- [ ] Cadastro público desativado.
-- [ ] Sessões e revogação testadas.
-- [ ] Reautenticação de ações críticas testada.
-- [ ] Auditoria de autenticação e ações administrativas validada.
-- [ ] Recuperação de conta e acesso de emergência testados.
-- [ ] Nenhuma credencial secreta exposta no frontend.
+- [ ] Convite controlado e identidade correta.
+- [ ] Link expirado, reutilizado e inválido tratados com segurança.
+- [ ] Cadastro TOTP e validação AAL2.
+- [ ] Login por senha e TOTP.
+- [ ] Operações privilegiadas verificam AAL2 e papel no servidor.
+- [ ] Recuperação de senha testada.
+- [ ] Recuperação de TOTP testada sem desabilitar MFA permanentemente.
+- [ ] Revogação de sessão e fator testada.
+- [ ] Callback por ambiente e allowlist testados.
+- [ ] Auditoria sem segredos validada.
+- [ ] Nenhum segredo privilegiado exposto no frontend.
 
-## 8. Fora do escopo
+## 8. Limites
 
-Este documento não cria login, usuário, provedor de autenticação, banco, domínio ou configuração de MFA. Não altera o Central OS operacional de teste nem o aplicativo oficial.
+Este documento não envia convites, cria identidades, altera MFA, configura Auth, modifica variáveis ou publica a aplicação. A homologação deve ocorrer somente no ambiente de teste, com autorização específica. O Central OS oficial e o Ovos Harmonia não fazem parte deste escopo.
