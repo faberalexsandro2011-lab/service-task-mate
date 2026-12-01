@@ -70,7 +70,7 @@ function AdminAuthCallback() {
       const accessToken = hashParams.get("access_token");
       const refreshToken = hashParams.get("refresh_token");
       const hashType = hashParams.get("type");
-      const isRecovery = type === "recovery" || hashType === "recovery";
+      const isRecovery = url.searchParams.get("flow") === "recovery" || type === "recovery" || hashType === "recovery";
 
       let authError: Error | null = null;
 
