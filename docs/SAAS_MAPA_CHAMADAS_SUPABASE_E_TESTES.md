@@ -98,3 +98,23 @@ A branch `feature/comercial-multiempresa` passou a encaminhar as gravações adm
 - Contagens dos dados preservadas após a migration: 2 empresas, 3 planos, 1 assinatura, 1 evento e 2 registros de auditoria.
 
 **Limite da validação:** as RPCs foram verificadas quanto à existência e permissões, mas ainda falta executar o fluxo completo autenticado pelo painel em preview e rodar a verificação de tipos/build. Nenhum deployment foi iniciado.
+
+
+## Reconstrução do histórico de migrations (2026-12-01)
+
+Foram restaurados na branch os arquivos de migration cujas versões já constavam no histórico do banco de controle, mas estavam ausentes ou com timestamp divergente no repositório:
+
+- `20261102084646_create_saas_control_plane_core.sql`: reconstruída a partir da estrutura atual verificada no projeto CM_TRANSPORTE (seis tabelas SaaS, colunas, defaults, constraints, índices, RLS, grants e políticas iniciais). É uma reconstrução técnica para bootstrap limpo, não uma recuperação byte a byte do arquivo histórico original.
+- `20261103015958_saas_assinaturas_admin_policies.sql`: restaurada com as políticas originais de acesso administrativo a assinaturas; a migration posterior de segurança aplica MFA AAL2.
+- `20261122003619_central_transporte_test_schema.sql`: registrado como no-op de aposentadoria. As tabelas `ct_*` foram removidas intencionalmente e não devem reaparecer em novos ambientes SaaS.
+- Removido o arquivo duplicado de política de assinaturas que estava com timestamp `20261102170000`, evitando execução duplicada e alinhando a versão ao histórico real do banco.
+
+A migration-base foi comparada com o catálogo atual do banco: colunas, tipos, defaults, constraints, índices, RLS e policies. O histórico atual do CM_TRANSPORTE registra as versões `20261102084646`, `20261103015958`, `20261104010536`, `20261122003619`, `20261201221033` e `20261201221708`.
+
+### Limites e validação pendente
+
+- Os arquivos restaurados são para tornar o bootstrap de novos ambientes reproduzível. As versões já aplicadas no CM_TRANSPORTE não foram reaplicadas.
+- Não foi executado build, lint ou teste de navegador nesta etapa.
+- A consulta de workflows do commit mais recente não retornou execuções.
+- A verificação de deployments Vercel da equipe `alexandro5` foi bloqueada por falta de autorização de acesso à equipe; nenhum deployment foi iniciado por esta sessão.
+- A branch permanece separada de `main`; não houve promoção para produção.
