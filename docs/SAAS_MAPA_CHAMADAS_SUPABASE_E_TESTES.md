@@ -79,3 +79,22 @@ A mudança SaaS não pode ser feita apenas no formulário de login. É necessár
 ## Limites e segurança
 
 Esta etapa foi somente leitura e documentação. Nenhum código executável foi alterado, nenhuma migration foi aplicada, nenhum projeto ou banco Supabase foi criado/modificado, nenhum usuário/dado foi migrado e nenhum deployment ou variável de ambiente foi alterado. A branch comercial permanece separada do ambiente operacional.
+
+
+## Atualização — gravações administrativas do banco de controle (2026-12-01)
+
+A branch `feature/comercial-multiempresa` passou a encaminhar as gravações administrativas do painel para Server Functions. O navegador não executa mais INSERT/UPDATE direto em `empresas`, `planos` ou `assinaturas`.
+
+- `src/lib/saas-provisioning.functions.ts`: valida token com Supabase Auth, exige e-mail do administrador principal e claim `aal2`, e chama as RPCs administrativas com a chave secreta exclusivamente no servidor.
+- `src/routes/saas-admin.tsx`: cadastro de empresa, criação/edição de plano e criação/edição de assinatura usam `saveSaasAdminMutation`.
+- Migration `20261201221708_saas_admin_mutations_atomic`: cria `saas_admin_salvar_empresa`, `saas_admin_salvar_plano` e `saas_admin_salvar_assinatura`. Cada função grava a alteração e a respectiva linha em `auditoria_plataforma` na mesma transação.
+- As RPCs são `SECURITY INVOKER`; EXECUTE foi concedido somente a `service_role`, revogado de `PUBLIC`, `anon` e `authenticated`. O servidor verifica o administrador e MFA AAL2 antes de chamar a função.
+
+### Verificações realizadas
+
+- Confirmado no Supabase que as três RPCs existem e que somente `service_role` possui EXECUTE.
+- Confirmado que o painel não contém mais INSERT/UPDATE/UPSERT/DELETE direto nas três tabelas administrativas.
+- Advisor de segurança executado após a migration. Permanecem os três avisos informativos de RLS sem policy em tabelas internas server-only e o aviso de proteção contra senhas vazadas desativada no Auth.
+- Contagens dos dados preservadas após a migration: 2 empresas, 3 planos, 1 assinatura, 1 evento e 2 registros de auditoria.
+
+**Limite da validação:** as RPCs foram verificadas quanto à existência e permissões, mas ainda falta executar o fluxo completo autenticado pelo painel em preview e rodar a verificação de tipos/build. Nenhum deployment foi iniciado.
