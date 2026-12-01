@@ -73,7 +73,7 @@ function AdminLogin() {
     if (!client) { setMessage("Conexão isolada do SaaS não configurada neste preview."); return; }
     setBusy(true); setMessage("");
     const { error } = await client.auth.resetPasswordForEmail(ADMIN_EMAIL, {
-      redirectTo: "https://service-task-mate-git-feature-comercial-mult-5d6bdb-alexsandro5.vercel.app/admin-auth",
+      redirectTo: "https://service-task-mate-git-feature-comercial-mult-5d6bdb-alexsandro5.vercel.app/admin-auth?flow=recovery",
     });
     setBusy(false);
     setMessage(error
