@@ -74,7 +74,7 @@ function AdminAuthCallback() {
 
       // Supabase magic links may return credentials in the URL fragment.
       // This client disables automatic URL detection, so restore that session explicitly.
-      if (accessToken && refreshToken && (!hashType || hashType === "magiclink" || hashType === "invite")) {
+      if (accessToken && refreshToken && (!hashType || hashType === "magiclink" || hashType === "invite" || hashType === "recovery")) {
         const { error } = await client.auth.setSession({
           access_token: accessToken,
           refresh_token: refreshToken,
@@ -118,6 +118,16 @@ function AdminAuthCallback() {
         if (active) {
           setStatus("error");
           setMessage("Este convite não pertence à identidade de administrador autorizada.");
+        }
+        return;
+      }
+
+      if (isRecovery) {
+        if (active) {
+          setEmail(userEmail);
+          window.history.replaceState({}, document.title, window.location.pathname);
+          setStatus("ready");
+          setMessage("Link de recuperação validado. Defina uma nova senha para a conta administrativa.");
         }
         return;
       }
