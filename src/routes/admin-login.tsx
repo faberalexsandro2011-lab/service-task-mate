@@ -51,9 +51,14 @@ function AdminLogin() {
     }
     const factors = await client.auth.mfa.listFactors();
     const verified = factors.data?.totp?.find((factor) => factor.status === "verified");
-    if (factors.error || !verified) {
+    if (factors.error) {
       await client.auth.signOut(); setBusy(false);
-      setMessage("Não há um autenticador TOTP verificado nesta conta. Acesso ao painel bloqueado.");
+      setMessage("Não foi possível consultar o autenticador. Tente novamente.");
+      return;
+    }
+    if (!verified) {
+      setBusy(false);
+      await navigate({ to: "/admin-auth", replace: true });
       return;
     }
     const challenge = await client.auth.mfa.challenge({ factorId: verified.id });
