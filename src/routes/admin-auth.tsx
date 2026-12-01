@@ -69,6 +69,7 @@ function AdminAuthCallback() {
       const accessToken = hashParams.get("access_token");
       const refreshToken = hashParams.get("refresh_token");
       const hashType = hashParams.get("type");
+      const isRecovery = type === "recovery" || hashType === "recovery";
 
       let authError: Error | null = null;
 
@@ -267,8 +268,9 @@ function AdminAuthCallback() {
 
     setPassword("");
     setConfirmPassword("");
-    setStatus("mfa-setup");
-    setMessage("Senha definida. Configure agora o aplicativo autenticador.");
+    await client.auth.signOut();
+    setStatus("saved");
+    setMessage("A senha foi atualizada. O autenticador TOTP existente foi preservado; use-o no próximo acesso.");
   }
 
   async function enrollMfa() {
@@ -379,6 +381,7 @@ function AdminAuthCallback() {
           <div className="mt-6 rounded-md border bg-muted/40 p-4 text-sm">
             <p className="font-medium">Senha cadastrada com sucesso.</p>
             <p className="mt-1 text-muted-foreground">{message}</p>
+            <Button type="button" className="mt-4 w-full" onClick={() => { window.location.assign("/admin-login"); }}>Ir para o acesso administrativo</Button>
           </div>
         )}
 
