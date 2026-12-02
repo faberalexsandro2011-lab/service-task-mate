@@ -41,6 +41,7 @@ function AdminAuthCallback() {
   const [status, setStatus] = useState<"loading" | "ready" | "error" | "saved" | "mfa-setup" | "mfa-verify" | "mfa-enabled">("loading");
   const [message, setMessage] = useState("Validando o convite...");
   const [email, setEmail] = useState("");
+  const [recoveryTokenHash, setRecoveryTokenHash] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [resumePassword, setResumePassword] = useState("");
@@ -70,7 +71,27 @@ function AdminAuthCallback() {
       const accessToken = hashParams.get("access_token");
       const refreshToken = hashParams.get("refresh_token");
       const hashType = hashParams.get("type");
-      const isRecovery = url.searchParams.get("flow") === "recovery" || type === "recovery" || hashType === "recovery";
+      const isRecovery = type === "recovery" || hashType === "recovery" || url.searchParams.get("flow") === "recovery";
+
+      // Recovery links must carry the one-time token hash so the server can
+      // consume and validate it before changing the password or removing MFA.
+      if (isRecovery) {
+        if (!tokenHash || type !== "recovery") {
+          if (active) {
+            setStatus("error");
+            setMessage("O link chegou sem o token de recuperação seguro. Nenhuma alteração foi feita. O modelo de e-mail precisa encaminhar token_hash e type=recovery para esta página.");
+          }
+          return;
+        }
+        if (active) {
+          setRecoveryTokenHash(tokenHash);
+          setEmail(ADMIN_EMAIL);
+          window.history.replaceState({}, document.title, window.location.pathname);
+          setStatus("ready");
+          setMessage("Link recebido. Ao confirmar a nova senha, o servidor validará o token de recuperação antes de alterar a conta.");
+        }
+        return;
+      }
 
       let authError: Error | null = null;
 
@@ -226,12 +247,8 @@ function AdminAuthCallback() {
     setBusy(true);
     setMessage("Solicitando link de ativação...");
     try {
-      const { error } = await client.auth.signInWithOtp({
-        email: ADMIN_EMAIL,
-        options: {
-          emailRedirectTo: ADMIN_AUTH_CALLBACK,
-          shouldCreateUser: false,
-        },
+      const { error } = await client.auth.resetPasswordForEmail(ADMIN_EMAIL, {
+        redirectTo: ADMIN_AUTH_CALLBACK,
       });
 
       setMessage(error
@@ -258,35 +275,24 @@ function AdminAuthCallback() {
       return;
     }
 
+    if (!recoveryTokenHash) {
+      setMessage("Token de recuperação ausente ou expirado. Solicite um novo link quando o limite de envio permitir.");
+      return;
+    }
+
     setBusy(true);
-    const { error } = await client.auth.updateUser({ password });
+    const recovery = await resetPlatformAdminTotp({ data: { tokenHash: recoveryTokenHash, password } });
     setBusy(false);
-
-    if (error) {
-      setMessage("Não foi possível salvar a senha. Confira os requisitos e tente novamente.");
-      return;
-    }
-
-    const { data: sessionData } = await client.auth.getSession();
-    const accessToken = sessionData.session?.access_token;
-    if (!accessToken) {
-      setBusy(false);
-      setMessage("A senha foi atualizada, mas a sessão de recuperação expirou. Solicite um novo link para concluir a troca do autenticador.");
-      return;
-    }
-
-    const recovery = await resetPlatformAdminTotp({ data: { accessToken } });
     if (!recovery.ok) {
-      setBusy(false);
-      setMessage(`A senha foi atualizada, mas a troca do autenticador não foi concluída: ${recovery.error}`);
+      setMessage(`Não foi possível concluir a recuperação: ${recovery.error}. Nenhuma remoção de MFA foi confirmada.`);
       return;
     }
 
     setPassword("");
     setConfirmPassword("");
-    await client.auth.signOut();
+    setRecoveryTokenHash("");
     setStatus("saved");
-    setMessage("Senha atualizada e autenticador antigo removido. Entre novamente para cadastrar o novo autenticador no seu celular.");
+    setMessage("Senha atualizada e autenticador antigo removido após validação do link de recuperação. Entre novamente para cadastrar o novo autenticador.");
   }
 
   async function enrollMfa() {
