@@ -39,6 +39,13 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
+  // Administrative SaaS auth callbacks must never be served from the offline
+  // operational shell or cached as an operational page.
+  if (url.pathname === "/admin-auth" || url.pathname === "/admin-login") {
+    event.respondWith(fetch(request));
+    return;
+  }
+
   event.respondWith(
     fetch(request)
       .then((response) => {
@@ -50,7 +57,7 @@ self.addEventListener("fetch", (event) => {
       })
       .catch(() =>
         caches.match(request).then(
-          (cached) => cached || (request.mode === "navigate" ? caches.match("/tecnico") : Response.error())
+          (cached) => cached || Response.error()
         )
       )
   );
