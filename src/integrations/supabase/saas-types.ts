@@ -106,6 +106,566 @@ export type SaasDatabase = {
         }
         Relationships: []
       }
+      central_frota_auditoria: {
+        Row: {
+          acao: string
+          dados_anteriores: Json | null
+          dados_novos: Json | null
+          empresa_id: string
+          id: string
+          ocorrido_em: string
+          registro_id: string
+          tabela: string
+          usuario_email: string | null
+          usuario_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          acao: string
+          dados_anteriores?: Json | null
+          dados_novos?: Json | null
+          empresa_id: string
+          id?: string
+          ocorrido_em?: string
+          registro_id: string
+          tabela: string
+          usuario_email?: string | null
+          usuario_id?: string | null
+        }
+        Update: {
+          acao?: string
+          dados_anteriores?: Json | null
+          dados_novos?: Json | null
+          empresa_id?: string
+          id?: string
+          ocorrido_em?: string
+          registro_id?: string
+          tabela?: string
+          usuario_email?: string | null
+          usuario_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "central_frota_auditoria_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      central_maps_files: {
+        Row: {
+          created_at: string
+          display_name: string
+          empresa_id: string
+          file_extension: string
+          file_size: number
+          id: string
+          is_current: boolean
+          map_key: string
+          mime_type: string | null
+          original_file_name: string
+          property_name: string
+          storage_path: string
+          unit_name: string
+          uploaded_by: string
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          display_name: string
+          empresa_id: string
+          file_extension: string
+          file_size: number
+          id?: string
+          is_current?: boolean
+          map_key?: string
+          mime_type?: string | null
+          original_file_name: string
+          property_name: string
+          storage_path: string
+          unit_name: string
+          uploaded_by: string
+          version?: number
+        }
+        Update: {
+          created_at?: string
+          display_name?: string
+          empresa_id?: string
+          file_extension?: string
+          file_size?: number
+          id?: string
+          is_current?: boolean
+          map_key?: string
+          mime_type?: string | null
+          original_file_name?: string
+          property_name?: string
+          storage_path?: string
+          unit_name?: string
+          uploaded_by?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "central_maps_files_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      componentes_frota: {
+        Row: {
+          created_at: string
+          criado_por: string | null
+          empresa_id: string
+          fabricante: string | null
+          id: string
+          localizacao_estoque: string | null
+          modelo: string | null
+          numero_serie: string
+          observacoes: string | null
+          status: string
+          tipo: string
+          unidade_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          criado_por?: string | null
+          empresa_id: string
+          fabricante?: string | null
+          id?: string
+          localizacao_estoque?: string | null
+          modelo?: string | null
+          numero_serie: string
+          observacoes?: string | null
+          status?: string
+          tipo: string
+          unidade_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          criado_por?: string | null
+          empresa_id?: string
+          fabricante?: string | null
+          id?: string
+          localizacao_estoque?: string | null
+          modelo?: string | null
+          numero_serie?: string
+          observacoes?: string | null
+          status?: string
+          tipo?: string
+          unidade_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "componentes_frota_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "componentes_frota_unidade_empresa_fkey"
+            columns: ["unidade_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "unidades"
+            referencedColumns: ["id", "empresa_id"]
+          },
+        ]
+      }
+      ct_dispositivos: {
+        Row: {
+          ativo: boolean
+          created_at: string
+          criado_por: string | null
+          empresa_id: string
+          frota_id: string
+          id: string
+          nome: string
+          token_hash: string
+          ultimo_acesso_em: string | null
+          unidade_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          ativo?: boolean
+          created_at?: string
+          criado_por?: string | null
+          empresa_id: string
+          frota_id: string
+          id?: string
+          nome?: string
+          token_hash: string
+          ultimo_acesso_em?: string | null
+          unidade_id: string
+          updated_at?: string
+        }
+        Update: {
+          ativo?: boolean
+          created_at?: string
+          criado_por?: string | null
+          empresa_id?: string
+          frota_id?: string
+          id?: string
+          nome?: string
+          token_hash?: string
+          ultimo_acesso_em?: string | null
+          unidade_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ct_dispositivos_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ct_dispositivos_frota_empresa_fkey"
+            columns: ["frota_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "frotas"
+            referencedColumns: ["id", "empresa_id"]
+          },
+          {
+            foreignKeyName: "ct_dispositivos_unidade_empresa_fkey"
+            columns: ["unidade_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "unidades"
+            referencedColumns: ["id", "empresa_id"]
+          },
+        ]
+      }
+      ct_motoristas: {
+        Row: {
+          ativo: boolean
+          created_at: string
+          empresa_id: string
+          id: string
+          matricula: string
+          nome: string
+          ultimo_registro_em: string | null
+          unidade_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          ativo?: boolean
+          created_at?: string
+          empresa_id: string
+          id?: string
+          matricula: string
+          nome: string
+          ultimo_registro_em?: string | null
+          unidade_id: string
+          updated_at?: string
+        }
+        Update: {
+          ativo?: boolean
+          created_at?: string
+          empresa_id?: string
+          id?: string
+          matricula?: string
+          nome?: string
+          ultimo_registro_em?: string | null
+          unidade_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ct_motoristas_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ct_motoristas_unidade_empresa_fkey"
+            columns: ["unidade_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "unidades"
+            referencedColumns: ["id", "empresa_id"]
+          },
+        ]
+      }
+      ct_viagem_equipamentos: {
+        Row: {
+          adicionado_em: string
+          created_at: string
+          empresa_id: string
+          frota_item_id: string | null
+          id: string
+          local_id: number
+          nome: string
+          origem_cadastro: string
+          removido_em: string | null
+          viagem_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          adicionado_em: string
+          created_at?: string
+          empresa_id: string
+          frota_item_id?: string | null
+          id?: string
+          local_id: number
+          nome: string
+          origem_cadastro?: string
+          removido_em?: string | null
+          viagem_id: string
+        }
+        Update: {
+          adicionado_em?: string
+          created_at?: string
+          empresa_id?: string
+          frota_item_id?: string | null
+          id?: string
+          local_id?: number
+          nome?: string
+          origem_cadastro?: string
+          removido_em?: string | null
+          viagem_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ct_viagem_equipamentos_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ct_viagem_equipamentos_frota_empresa_fkey"
+            columns: ["frota_item_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "frotas"
+            referencedColumns: ["id", "empresa_id"]
+          },
+          {
+            foreignKeyName: "ct_viagem_equipamentos_viagem_empresa_fkey"
+            columns: ["viagem_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "ct_viagens"
+            referencedColumns: ["id", "empresa_id"]
+          },
+        ]
+      }
+      ct_viagem_eventos: {
+        Row: {
+          acao: string
+          created_at: string
+          empresa_id: string
+          equipamento_local_id: number
+          id: string
+          local_id: number
+          ocorrido_em: string
+          viagem_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          acao: string
+          created_at?: string
+          empresa_id: string
+          equipamento_local_id: number
+          id?: string
+          local_id: number
+          ocorrido_em: string
+          viagem_id: string
+        }
+        Update: {
+          acao?: string
+          created_at?: string
+          empresa_id?: string
+          equipamento_local_id?: number
+          id?: string
+          local_id?: number
+          ocorrido_em?: string
+          viagem_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ct_viagem_eventos_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ct_viagem_eventos_viagem_empresa_fkey"
+            columns: ["viagem_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "ct_viagens"
+            referencedColumns: ["id", "empresa_id"]
+          },
+        ]
+      }
+      ct_viagens: {
+        Row: {
+          created_at: string
+          destino: string
+          dispositivo_id: string
+          empresa_id: string
+          ended_at: string | null
+          final_note: string | null
+          frota_id: string
+          id: string
+          motorista_matricula: string
+          motorista_nome: string
+          origem: string
+          recebido_em: string
+          started_at: string
+          status: string
+          tipo: string
+          trip_uuid: string
+          unidade_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          destino: string
+          dispositivo_id: string
+          empresa_id: string
+          ended_at?: string | null
+          final_note?: string | null
+          frota_id: string
+          id?: string
+          motorista_matricula: string
+          motorista_nome: string
+          origem: string
+          recebido_em?: string
+          started_at: string
+          status: string
+          tipo: string
+          trip_uuid: string
+          unidade_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          destino?: string
+          dispositivo_id?: string
+          empresa_id?: string
+          ended_at?: string | null
+          final_note?: string | null
+          frota_id?: string
+          id?: string
+          motorista_matricula?: string
+          motorista_nome?: string
+          origem?: string
+          recebido_em?: string
+          started_at?: string
+          status?: string
+          tipo?: string
+          trip_uuid?: string
+          unidade_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ct_viagens_dispositivo_empresa_fkey"
+            columns: ["dispositivo_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "ct_dispositivos"
+            referencedColumns: ["id", "empresa_id"]
+          },
+          {
+            foreignKeyName: "ct_viagens_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ct_viagens_frota_empresa_fkey"
+            columns: ["frota_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "frotas"
+            referencedColumns: ["id", "empresa_id"]
+          },
+          {
+            foreignKeyName: "ct_viagens_unidade_empresa_fkey"
+            columns: ["unidade_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "unidades"
+            referencedColumns: ["id", "empresa_id"]
+          },
+        ]
+      }
+      dispositivos_acesso: {
+        Row: {
+          bloqueado: boolean
+          bloqueado_em: string | null
+          bloqueado_por: string | null
+          criado_em: string
+          device_id: string
+          empresa_id: string
+          id: string
+          nome_dispositivo: string
+          ultimo_acesso_em: string
+          ultimo_ip: unknown
+          user_agent: string | null
+          user_email: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          bloqueado?: boolean
+          bloqueado_em?: string | null
+          bloqueado_por?: string | null
+          criado_em?: string
+          device_id: string
+          empresa_id: string
+          id?: string
+          nome_dispositivo?: string
+          ultimo_acesso_em?: string
+          ultimo_ip?: unknown
+          user_agent?: string | null
+          user_email?: string | null
+          user_id: string
+        }
+        Update: {
+          bloqueado?: boolean
+          bloqueado_em?: string | null
+          bloqueado_por?: string | null
+          criado_em?: string
+          device_id?: string
+          empresa_id?: string
+          id?: string
+          nome_dispositivo?: string
+          ultimo_acesso_em?: string
+          ultimo_ip?: unknown
+          user_agent?: string | null
+          user_email?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "dispositivos_acesso_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "dispositivos_acesso_membro_empresa_fkey"
+            columns: ["empresa_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "empresa_membros"
+            referencedColumns: ["empresa_id", "user_id"]
+          },
+        ]
+      }
       empresa_membros: {
         Row: {
           ativo: boolean
@@ -179,6 +739,84 @@ export type SaasDatabase = {
         }
         Relationships: []
       }
+      estoque_movimentacoes: {
+        Row: {
+          created_at: string
+          empresa_id: string
+          id: string
+          observacao: string | null
+          os_id: string | null
+          peca_id: string
+          quantidade: number
+          saldo_anterior: number
+          saldo_posterior: number
+          tipo: string
+          unidade_id: string
+          usuario_email: string | null
+          usuario_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          empresa_id: string
+          id?: string
+          observacao?: string | null
+          os_id?: string | null
+          peca_id: string
+          quantidade: number
+          saldo_anterior: number
+          saldo_posterior: number
+          tipo: string
+          unidade_id: string
+          usuario_email?: string | null
+          usuario_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          empresa_id?: string
+          id?: string
+          observacao?: string | null
+          os_id?: string | null
+          peca_id?: string
+          quantidade?: number
+          saldo_anterior?: number
+          saldo_posterior?: number
+          tipo?: string
+          unidade_id?: string
+          usuario_email?: string | null
+          usuario_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "estoque_movimentacoes_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "estoque_movimentacoes_os_empresa_fkey"
+            columns: ["os_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "ordens_servico"
+            referencedColumns: ["id", "empresa_id"]
+          },
+          {
+            foreignKeyName: "estoque_movimentacoes_peca_empresa_fkey"
+            columns: ["peca_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "pecas_catalogo"
+            referencedColumns: ["id", "empresa_id"]
+          },
+          {
+            foreignKeyName: "estoque_movimentacoes_unidade_empresa_fkey"
+            columns: ["unidade_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "unidades"
+            referencedColumns: ["id", "empresa_id"]
+          },
+        ]
+      }
       eventos_provisionamento: {
         Row: {
           empresa_id: string
@@ -231,6 +869,212 @@ export type SaasDatabase = {
             isOneToOne: false
             referencedRelation: "instancias"
             referencedColumns: ["id"]
+          },
+        ]
+      }
+      frotas: {
+        Row: {
+          created_at: string
+          criado_por: string | null
+          empresa_id: string
+          id: string
+          identificacao: string | null
+          marca: string | null
+          modelo: string | null
+          numero: string
+          observacoes: string | null
+          qr_publico_token: string | null
+          status: string
+          tipo: string
+          unidade_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          criado_por?: string | null
+          empresa_id: string
+          id?: string
+          identificacao?: string | null
+          marca?: string | null
+          modelo?: string | null
+          numero: string
+          observacoes?: string | null
+          qr_publico_token?: string | null
+          status?: string
+          tipo: string
+          unidade_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          criado_por?: string | null
+          empresa_id?: string
+          id?: string
+          identificacao?: string | null
+          marca?: string | null
+          modelo?: string | null
+          numero?: string
+          observacoes?: string | null
+          qr_publico_token?: string | null
+          status?: string
+          tipo?: string
+          unidade_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "frotas_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "frotas_unidade_empresa_fkey"
+            columns: ["unidade_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "unidades"
+            referencedColumns: ["id", "empresa_id"]
+          },
+        ]
+      }
+      historico_edicoes: {
+        Row: {
+          acao: string
+          created_at: string
+          detalhe: string | null
+          empresa_id: string
+          id: string
+          os_id: string
+          usuario_email: string | null
+          usuario_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          acao: string
+          created_at?: string
+          detalhe?: string | null
+          empresa_id: string
+          id?: string
+          os_id: string
+          usuario_email?: string | null
+          usuario_id?: string | null
+        }
+        Update: {
+          acao?: string
+          created_at?: string
+          detalhe?: string | null
+          empresa_id?: string
+          id?: string
+          os_id?: string
+          usuario_email?: string | null
+          usuario_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "historico_edicoes_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "historico_edicoes_os_empresa_fkey"
+            columns: ["os_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "ordens_servico"
+            referencedColumns: ["id", "empresa_id"]
+          },
+        ]
+      }
+      instalacoes_frota: {
+        Row: {
+          componente_id: string
+          created_at: string
+          empresa_id: string
+          frota_id: string
+          id: string
+          instalado_em: string
+          instalado_por: string
+          instalado_por_email: string | null
+          instalado_por_nome: string | null
+          motivo_retirada: string | null
+          observacoes: string | null
+          retirado_em: string | null
+          retirado_por: string | null
+          retirado_por_email: string | null
+          retirado_por_nome: string | null
+          status_apos_retirada: string | null
+          unidade_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          componente_id: string
+          created_at?: string
+          empresa_id: string
+          frota_id: string
+          id?: string
+          instalado_em?: string
+          instalado_por?: string
+          instalado_por_email?: string | null
+          instalado_por_nome?: string | null
+          motivo_retirada?: string | null
+          observacoes?: string | null
+          retirado_em?: string | null
+          retirado_por?: string | null
+          retirado_por_email?: string | null
+          retirado_por_nome?: string | null
+          status_apos_retirada?: string | null
+          unidade_id: string
+        }
+        Update: {
+          componente_id?: string
+          created_at?: string
+          empresa_id?: string
+          frota_id?: string
+          id?: string
+          instalado_em?: string
+          instalado_por?: string
+          instalado_por_email?: string | null
+          instalado_por_nome?: string | null
+          motivo_retirada?: string | null
+          observacoes?: string | null
+          retirado_em?: string | null
+          retirado_por?: string | null
+          retirado_por_email?: string | null
+          retirado_por_nome?: string | null
+          status_apos_retirada?: string | null
+          unidade_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "instalacoes_frota_componente_empresa_fkey"
+            columns: ["componente_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "componentes_frota"
+            referencedColumns: ["id", "empresa_id"]
+          },
+          {
+            foreignKeyName: "instalacoes_frota_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "instalacoes_frota_frota_empresa_fkey"
+            columns: ["frota_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "frotas"
+            referencedColumns: ["id", "empresa_id"]
+          },
+          {
+            foreignKeyName: "instalacoes_frota_unidade_empresa_fkey"
+            columns: ["unidade_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "unidades"
+            referencedColumns: ["id", "empresa_id"]
           },
         ]
       }
@@ -294,6 +1138,267 @@ export type SaasDatabase = {
           },
         ]
       }
+      movimentacoes_componentes_frota: {
+        Row: {
+          componente_id: string
+          empresa_id: string
+          frota_id: string | null
+          id: string
+          localizacao_destino: string | null
+          localizacao_origem: string | null
+          observacoes: string | null
+          ocorrido_em: string
+          responsavel_email: string | null
+          responsavel_id: string
+          tipo: string
+          unidade_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          componente_id: string
+          empresa_id: string
+          frota_id?: string | null
+          id?: string
+          localizacao_destino?: string | null
+          localizacao_origem?: string | null
+          observacoes?: string | null
+          ocorrido_em?: string
+          responsavel_email?: string | null
+          responsavel_id?: string
+          tipo: string
+          unidade_id: string
+        }
+        Update: {
+          componente_id?: string
+          empresa_id?: string
+          frota_id?: string | null
+          id?: string
+          localizacao_destino?: string | null
+          localizacao_origem?: string | null
+          observacoes?: string | null
+          ocorrido_em?: string
+          responsavel_email?: string | null
+          responsavel_id?: string
+          tipo?: string
+          unidade_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "movimentacoes_componentes_componente_empresa_fkey"
+            columns: ["componente_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "componentes_frota"
+            referencedColumns: ["id", "empresa_id"]
+          },
+          {
+            foreignKeyName: "movimentacoes_componentes_frota_empresa_fkey"
+            columns: ["frota_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "frotas"
+            referencedColumns: ["id", "empresa_id"]
+          },
+          {
+            foreignKeyName: "movimentacoes_componentes_frota_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "movimentacoes_componentes_unidade_empresa_fkey"
+            columns: ["unidade_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "unidades"
+            referencedColumns: ["id", "empresa_id"]
+          },
+        ]
+      }
+      ordens_servico: {
+        Row: {
+          classe_manutencao: string | null
+          concluida_em: string | null
+          created_at: string
+          criado_por_email: string | null
+          data_inicio: string | null
+          descricao: string | null
+          empresa_id: string
+          entrada: string | null
+          fechada_em: string | null
+          fechada_por_email: string | null
+          fechada_por_id: string | null
+          frota: string
+          id: string
+          localizacao: string | null
+          notas_fecho: string | null
+          numero_os: string | null
+          numero_os_referencia: string | null
+          os_vinculada_id: string | null
+          pecas_utilizadas: string | null
+          regularizada_em: string | null
+          regularizada_por_email: string | null
+          sequencia: number | null
+          setor: string | null
+          solicitacao_os: boolean
+          solicitacao_status: string | null
+          solicitada_em: string | null
+          status: string
+          tecnico_email: string | null
+          tecnico_id: string | null
+          tecnico_nome: string | null
+          unidade_id: string
+          updated_at: string
+          valor_total: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          classe_manutencao?: string | null
+          concluida_em?: string | null
+          created_at?: string
+          criado_por_email?: string | null
+          data_inicio?: string | null
+          descricao?: string | null
+          empresa_id: string
+          entrada?: string | null
+          fechada_em?: string | null
+          fechada_por_email?: string | null
+          fechada_por_id?: string | null
+          frota: string
+          id?: string
+          localizacao?: string | null
+          notas_fecho?: string | null
+          numero_os?: string | null
+          numero_os_referencia?: string | null
+          os_vinculada_id?: string | null
+          pecas_utilizadas?: string | null
+          regularizada_em?: string | null
+          regularizada_por_email?: string | null
+          sequencia?: number | null
+          setor?: string | null
+          solicitacao_os?: boolean
+          solicitacao_status?: string | null
+          solicitada_em?: string | null
+          status?: string
+          tecnico_email?: string | null
+          tecnico_id?: string | null
+          tecnico_nome?: string | null
+          unidade_id: string
+          updated_at?: string
+          valor_total?: number | null
+        }
+        Update: {
+          classe_manutencao?: string | null
+          concluida_em?: string | null
+          created_at?: string
+          criado_por_email?: string | null
+          data_inicio?: string | null
+          descricao?: string | null
+          empresa_id?: string
+          entrada?: string | null
+          fechada_em?: string | null
+          fechada_por_email?: string | null
+          fechada_por_id?: string | null
+          frota?: string
+          id?: string
+          localizacao?: string | null
+          notas_fecho?: string | null
+          numero_os?: string | null
+          numero_os_referencia?: string | null
+          os_vinculada_id?: string | null
+          pecas_utilizadas?: string | null
+          regularizada_em?: string | null
+          regularizada_por_email?: string | null
+          sequencia?: number | null
+          setor?: string | null
+          solicitacao_os?: boolean
+          solicitacao_status?: string | null
+          solicitada_em?: string | null
+          status?: string
+          tecnico_email?: string | null
+          tecnico_id?: string | null
+          tecnico_nome?: string | null
+          unidade_id?: string
+          updated_at?: string
+          valor_total?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ordens_servico_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ordens_servico_os_vinculada_empresa_fkey"
+            columns: ["os_vinculada_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "ordens_servico"
+            referencedColumns: ["id", "empresa_id"]
+          },
+          {
+            foreignKeyName: "ordens_servico_unidade_empresa_fkey"
+            columns: ["unidade_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "unidades"
+            referencedColumns: ["id", "empresa_id"]
+          },
+        ]
+      }
+      pecas_catalogo: {
+        Row: {
+          ativo: boolean
+          created_at: string
+          criado_por_email: string | null
+          empresa_id: string
+          estoque_atual: number
+          estoque_minimo: number
+          id: string
+          nome: string
+          unidade_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          ativo?: boolean
+          created_at?: string
+          criado_por_email?: string | null
+          empresa_id: string
+          estoque_atual?: number
+          estoque_minimo?: number
+          id?: string
+          nome: string
+          unidade_id: string
+          updated_at?: string
+        }
+        Update: {
+          ativo?: boolean
+          created_at?: string
+          criado_por_email?: string | null
+          empresa_id?: string
+          estoque_atual?: number
+          estoque_minimo?: number
+          id?: string
+          nome?: string
+          unidade_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pecas_catalogo_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pecas_catalogo_unidade_empresa_fkey"
+            columns: ["unidade_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "unidades"
+            referencedColumns: ["id", "empresa_id"]
+          },
+        ]
+      }
       planos: {
         Row: {
           ativo: boolean
@@ -349,6 +1454,133 @@ export type SaasDatabase = {
           user_id?: string
         }
         Relationships: []
+      }
+      sessoes_dispositivo_ativas: {
+        Row: {
+          atualizado_em: string
+          device_id: string
+          empresa_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          atualizado_em?: string
+          device_id: string
+          empresa_id: string
+          user_id: string
+        }
+        Update: {
+          atualizado_em?: string
+          device_id?: string
+          empresa_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sessoes_dispositivo_ativas_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sessoes_dispositivo_membro_empresa_fkey"
+            columns: ["empresa_id", "user_id"]
+            isOneToOne: true
+            referencedRelation: "empresa_membros"
+            referencedColumns: ["empresa_id", "user_id"]
+          },
+        ]
+      }
+      transferencias_componentes_frota: {
+        Row: {
+          cancelada_em: string | null
+          cancelada_por: string | null
+          componente_id: string
+          empresa_id: string
+          enviada_em: string
+          enviada_por: string
+          id: string
+          motivo_recusa: string | null
+          observacoes: string | null
+          recebida_em: string | null
+          recebida_por: string | null
+          recusada_em: string | null
+          recusada_por: string | null
+          status: string
+          status_anterior: string
+          unidade_destino_id: string
+          unidade_origem_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          cancelada_em?: string | null
+          cancelada_por?: string | null
+          componente_id: string
+          empresa_id: string
+          enviada_em?: string
+          enviada_por: string
+          id?: string
+          motivo_recusa?: string | null
+          observacoes?: string | null
+          recebida_em?: string | null
+          recebida_por?: string | null
+          recusada_em?: string | null
+          recusada_por?: string | null
+          status?: string
+          status_anterior: string
+          unidade_destino_id: string
+          unidade_origem_id: string
+        }
+        Update: {
+          cancelada_em?: string | null
+          cancelada_por?: string | null
+          componente_id?: string
+          empresa_id?: string
+          enviada_em?: string
+          enviada_por?: string
+          id?: string
+          motivo_recusa?: string | null
+          observacoes?: string | null
+          recebida_em?: string | null
+          recebida_por?: string | null
+          recusada_em?: string | null
+          recusada_por?: string | null
+          status?: string
+          status_anterior?: string
+          unidade_destino_id?: string
+          unidade_origem_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "transferencias_componente_empresa_fkey"
+            columns: ["componente_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "componentes_frota"
+            referencedColumns: ["id", "empresa_id"]
+          },
+          {
+            foreignKeyName: "transferencias_componentes_frota_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "transferencias_destino_empresa_fkey"
+            columns: ["unidade_destino_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "unidades"
+            referencedColumns: ["id", "empresa_id"]
+          },
+          {
+            foreignKeyName: "transferencias_origem_empresa_fkey"
+            columns: ["unidade_origem_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "unidades"
+            referencedColumns: ["id", "empresa_id"]
+          },
+        ]
       }
       unidades: {
         Row: {
