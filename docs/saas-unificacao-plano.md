@@ -107,3 +107,7 @@ Migration `saas_company_membership_and_units` aplicada somente em `nkkawojpnjdlw
 
 - Migration version `20261203220156` foi registrada no histórico do banco e o SQL correspondente foi commitado em `supabase/migrations/20261203220156_saas_company_membership_and_units.sql`.
 - Tipos TypeScript foram gerados a partir do banco SaaS de testes e salvos separadamente em `src/integrations/supabase/saas-types.ts`. Eles não substituem `types.ts` operacional, que ainda representa o Central OS atual; a união dos tipos só deve ocorrer depois que o esquema operacional for reconstruído e validado no banco SaaS.
+
+- RPC `saas_admin_vincular_membro_empresa` aplicada na migration `20261203220422_saas_admin_company_membership_rpc`. Ela permite ao backend vincular um usuário existente como proprietário/admin/gestor/membro, reativa o vínculo e registra auditoria. EXECUTE está restrito a `service_role`; `anon` e `authenticated` não podem chamá-la diretamente. O SQL correspondente está versionado com o mesmo timestamp no repositório.
+- A RPC valida que o ator informado está cadastrado como administrador da plataforma. A futura ação server-side ainda deverá validar a sessão do administrador em MFA AAL2 antes de chamar a RPC; a chave `service_role` nunca poderá ir ao navegador.
+- Tipos SaaS foram regenerados após a RPC, mantendo o arquivo separado dos tipos operacionais.
