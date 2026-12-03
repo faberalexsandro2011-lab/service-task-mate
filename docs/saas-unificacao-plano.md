@@ -75,3 +75,32 @@ Nenhuma etapa será marcada como concluída sem evidência: migração aplicada 
 - O advisor de segurança reporta quatro tabelas com RLS sem policies (`auditoria_plataforma`, `eventos_provisionamento`, `instancias`, `platform_admins`). Isso é intencional no desenho atual: acesso direto fica bloqueado e as operações devem ocorrer por funções server-side. Deve ser validado por testes de acesso negado antes de produção.
 - O advisor também reporta proteção contra senhas vazadas desativada. A tentativa anterior de habilitar esse recurso foi bloqueada pelo nível do plano Supabase; não é impeditivo para continuar a arquitetura, mas deve permanecer registrado como risco de autenticação.
 - Nenhuma migration operacional foi aplicada ao banco SaaS de testes e nenhuma consulta/escrita foi executada no banco oficial.
+
+
+## Auditoria de identificação do banco operacional (03/12/2026)
+A identificação do banco operacional foi confirmada por evidências de migrações e estrutura, em consultas estritamente somente leitura:
+- Projeto Supabase operacional: `idqegjtqvrxytscwsqgc`, nome exibido no painel `central-os-multiunidade-teste`, estado ACTIVE_HEALTHY, região `sa-east-1`, PostgreSQL 17.11.
+- O histórico contém a sequência de migrações operacionais entre 21/10 e 27/11/2026, cobrindo multiunidades, OS, permissões, solicitações, sessões de dispositivo e Central Frotas (estoque, instalações, QR público, transferências e auditoria).
+- Contagens atuais verificadas: 399 ordens de serviço, 4 unidades, 288 frotas e 29 componentes. Isso confirma que o projeto contém dados operacionais atuais; o nome com sufixo "teste" é apenas um rótulo e não deve ser usado sozinho para classificar o ambiente.
+- O projeto `nkkawojpnjdlwqmxlsto` permanece sendo o ambiente de desenvolvimento/testes do SaaS; não contém dados operacionais de clientes.
+
+## Fundação multiempresa aplicada no SaaS de testes (03/12/2026)
+Migration `saas_company_membership_and_units` aplicada somente em `nkkawojpnjdlwqmxlsto`:
+- `empresa_membros`: vínculo de usuários a empresas, permitindo participação em mais de uma empresa e papéis de proprietário/admin/gestor/membro.
+- `unidades`: unidades pertencentes a uma empresa, com código único por empresa.
+- `usuarios_unidades`: vínculo do usuário com uma ou mais unidades, perfil por unidade e FKs compostas que garantem consistência entre empresa, membro e unidade.
+- Funções de autorização em schema privado verificam associação ativa e papel de administrador da empresa.
+- RLS habilitado nas três tabelas. A leitura da empresa e das unidades depende de vínculo ativo; a gestão de unidades e vínculos de unidade depende de admin/proprietário da empresa. A criação/alteração de membros da empresa continua reservada a operações server-side.
+- Verificação sob role `authenticated` usando o administrador de plataforma sem vínculo de cliente: zero linhas visíveis em `empresas`, `empresa_membros`, `unidades` e `usuarios_unidades`, confirmando negação por padrão para quem ainda não pertence a um tenant.
+- Advisors de segurança não apontaram novas falhas decorrentes desta migration. Permanecem os quatro avisos INFO de tabelas internas sem policies (intencionalmente server-side) e o aviso WARN de proteção contra senhas vazadas desativada, já documentado.
+
+## Próxima sequência técnica
+1. Reconstituir no banco SaaS de testes o esquema operacional sem copiar dados reais, preservando as migrations de origem como referência e removendo dependências de UUIDs/perfis globais.
+2. Migrar as tabelas operacionais para o modelo com `empresa_id` e chaves estrangeiras compostas para `unidades`; cobrir OS, estoque, frotas, componentes, instalações, movimentações, transferências, mapas e Central Transporte.
+3. Reescrever as policies e funções `SECURITY DEFINER` para resolver autorização por empresa/unidade ativa, removendo regras fixas de usuário e códigos de unidade.
+4. Integrar o seletor de empresa/unidade e o contexto de sessão ao login existente; só então ligar as rotas operacionais ao tenant.
+5. Criar painel de administração SaaS para cadastro de empresas, planos, assinaturas e convites, com MFA e auditoria.
+6. Testar isolamento cruzado com duas empresas fictícias e usuários separados; executar build/testes automatizados antes de qualquer PR de integração.
+7. Manter produção e Vercel sem alterações até validação e autorização de publicação.
+
+**Limite mantido:** nenhuma escrita, migration, deploy ou alteração de configuração foi executada no projeto operacional `idqegjtqvrxytscwsqgc`. Todas as alterações de schema desta etapa foram limitadas ao banco SaaS de testes.
