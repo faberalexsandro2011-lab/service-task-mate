@@ -128,3 +128,14 @@ A contagem de registros é um retrato do momento da consulta, não um valor fixo
 
 ## Observação importante sobre autenticação e rotas existentes
 A inspeção do fluxo atual mostra que `src/routes/index.tsx` e `src/routes/_authenticated/route.tsx` ainda resolvem o perfil com as RPCs e consultas legadas do Central OS (incluindo a lógica histórica de `usuarios_unidades` e `has_role`). A estrutura SaaS nova tem associação empresa/membro e vínculo por unidade, mas ainda não está ligada ao login. Não alterar esse fluxo antes de reconstruir o esquema operacional no banco de testes e criar um resolvedor de contexto de empresa/unidade compatível com os dois modelos durante a transição. Isso evita redirecionamentos incorretos ou perda de acesso no sistema atual.
+
+## Regras de autorização legadas que precisam ser substituídas
+A leitura das definições reais das funções no banco operacional confirmou dependências que não podem ser copiadas literalmente para um SaaS multiempresa:
+- `private.is_active_gestor_central()` concede escopo global quando o usuário possui perfil `gestor_central` com `unidade_id IS NULL`. No SaaS, o escopo deve ser restrito à empresa do vínculo.
+- `public.central_frota_e_admin()` compara `auth.uid()` com um UUID individual fixo. Essa exceção precisa ser removida e substituída por papel/permissão administrável por empresa, com auditoria.
+- `public.central_frota_pode_gerenciar_estoque(p_unidade_id)` contém regras de perfil codificadas diretamente; precisa distinguir leitura/cadastro operacional de movimentação de estoque conforme a matriz de permissões aprovada.
+- `public.central_frota_tem_acesso(p_unidade_id, p_gerenciar)` atualmente não usa o parâmetro `p_gerenciar` na decisão. A versão SaaS deve separar explicitamente acesso de leitura e permissão de gestão.
+- `public.has_role` e `public.usuario_e_gestor_operacional` dependem do modelo atual de `usuarios_unidades`; devem receber escopo empresa/unidade e nunca confiar em um user_id fornecido pelo cliente.
+- A trigger `central_frota_gravar_auditoria_admin` grava mudanças, mas a autorização administrativa está separada em função global. A reimplementação deverá preservar o histórico e adicionar o identificador da empresa à auditoria.
+
+Essas constatações foram obtidas lendo definições de funções; nenhuma função, policy ou trigger foi alterada no banco operacional.
