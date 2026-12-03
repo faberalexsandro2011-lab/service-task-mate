@@ -1,4 +1,4 @@
--- Keep nullable operational references nullable without ever nulling tenant identity.
+
 ALTER TABLE public.ordens_servico
   DROP CONSTRAINT ordens_servico_os_vinculada_empresa_fkey,
   ADD CONSTRAINT ordens_servico_os_vinculada_empresa_fkey
