@@ -12,6 +12,27 @@ Transformar o Central OS atual em uma única aplicação SaaS multiempresa, com 
 - O administrador principal já está registrado em `platform_admins`.
 - Nenhum deploy ou migração operacional foi executado nesta etapa.
 
+## Inventário estático encontrado nas migrations do repositório
+O repositório contém migrations de mais de uma fase do Central OS. As tabelas operacionais identificadas são:
+- Identidade/perfis: `profiles`, `user_roles`, `usuarios_unidades`, `sessoes_dispositivo_ativas`.
+- Organização: `unidades`.
+- Ordens de Serviço: `ordens_servico`, `historico_edicoes`, `solicitacoes_os`.
+- Estoque de peças: `pecas_catalogo`, `estoque_movimentacoes`.
+- Central Frotas: `frotas`, `componentes_frota`, `instalacoes_frota`, `movimentacoes_componentes_frota`, `transferencias_componentes_frota`, `central_frota_auditoria`.
+- A fundação SaaS no banco de testes contém ainda: `platform_admins`, `empresas`, `planos`, `assinaturas`, `instancias`, `eventos_provisionamento`, `auditoria_plataforma`.
+
+As migrations mostram que OS, estoque e Central Frotas já têm vínculos por unidade e políticas RLS voltadas ao cenário atual de uma organização com várias unidades. Isso é uma boa base para a evolução; não equivale ainda a isolamento entre empresas.
+
+### Pontos que precisam ser resolvidos antes de habilitar multiempresa
+1. Adicionar `empresa_id` e chaves estrangeiras compostas/validações de consistência em todas as entidades operacionais, garantindo que OS, estoque, frotas, componentes, instalações e transferências só apontem para unidades da mesma empresa.
+2. Evoluir `usuarios_unidades` para permitir vínculo de um usuário com uma ou mais empresas/unidades, sem quebrar o login atual nem os perfis existentes.
+3. Substituir verificações globais de perfil por verificações de vínculo dentro da empresa/unidade ativa.
+4. A migration de auditoria do Central Frotas contém uma função administrativa vinculada diretamente a um UUID individual. Isso precisa virar uma permissão administrável e auditável, nunca uma regra fixa copiada para cada cliente.
+5. A migration inicial impõe unicidade global ao número de série de componentes. No SaaS, a regra precisa ser definida e aplicada no escopo correto (empresa ou global, conforme a regra de negócio), evitando colisões entre clientes.
+6. Os códigos de unidades atuais são restritos a uma lista fixa de três unidades. O SaaS deve permitir que cada empresa cadastre suas próprias unidades.
+7. Revisar todas as funções `SECURITY DEFINER`, permissões EXECUTE, policies, triggers, views, realtime e qualquer função que hoje pressuponha gestor global ou uma única empresa.
+8. O tipo gerado em `src/integrations/supabase/types.ts` está incompleto em relação ao esquema operacional encontrado nas migrations; deverá ser regenerado a partir do banco de teste consolidado.
+
 ## Arquitetura-alvo recomendada
 Usar uma única aplicação, um único projeto Supabase de autenticação e um banco operacional multi-tenant compartilhado, com isolamento por `empresa_id` e, quando aplicável, `unidade_id`.
 
@@ -37,10 +58,11 @@ A tabela `instancias` existente representa provisionamento de projetos Supabase 
 8. Somente após aprovação, planejar migração da produção e ativação do domínio oficial.
 
 ## Bloqueios antes de codificar a migração operacional
-- O banco de testes atual possui somente as tabelas da fundação SaaS; não contém o esquema operacional completo.
-- A configuração do projeto no repositório não comprova quais variáveis de ambiente estão configuradas na Vercel/Lovable. Não publicar nem alterar essas variáveis nesta fase.
-- É necessário confirmar o inventário do esquema operacional de produção em modo somente leitura, sem executar alterações nele.
-- É necessário definir o modelo de hospedagem compartilhada antes de implementar provisionamento por empresa.
+- O banco de testes atual contém somente a fundação SaaS; não contém o esquema operacional completo nem dados reais do Central OS.
+- As migrations do repositório ajudam a reconstruir o esquema, mas não provam que representam exatamente o estado atual do banco oficial (podem existir alterações feitas diretamente no painel ou migrations antigas divergentes).
+- Para fazer uma cópia fiel e segura, falta obter um dump **somente do esquema** do banco oficial (sem dados, usuários, senhas, tokens ou chaves) ou uma autorização específica para executar consultas estritamente somente leitura no banco oficial. Nenhuma escrita deve ser feita nele.
+- A configuração do projeto no repositório não comprova quais variáveis de ambiente estão configuradas na Vercel. Não publicar nem alterar essas variáveis nesta fase.
+- É necessário decidir e validar o modelo de hospedagem compartilhada antes de implementar provisionamento por empresa.
 
 ## Critério de conclusão
 Nenhuma etapa será marcada como concluída sem evidência: migração aplicada no ambiente de teste, políticas verificadas, testes de isolamento aprovados, build bem-sucedido e validação funcional. Produção permanece intacta até autorização expressa.
