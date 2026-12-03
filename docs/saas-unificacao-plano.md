@@ -66,3 +66,12 @@ A tabela `instancias` existente representa provisionamento de projetos Supabase 
 
 ## Critério de conclusão
 Nenhuma etapa será marcada como concluída sem evidência: migração aplicada no ambiente de teste, políticas verificadas, testes de isolamento aprovados, build bem-sucedido e validação funcional. Produção permanece intacta até autorização expressa.
+
+
+## Verificação do banco SaaS de testes (03/12/2026)
+- Projeto `nkkawojpnjdlwqmxlsto` está ativo e saudável, PostgreSQL 17.
+- As quatro migrations da fundação SaaS estão registradas e aplicadas.
+- As sete tabelas da fundação estão presentes; somente `platform_admins` contém um registro (administrador da plataforma). Não há empresas, planos, assinaturas ou clientes cadastrados.
+- O advisor de segurança reporta quatro tabelas com RLS sem policies (`auditoria_plataforma`, `eventos_provisionamento`, `instancias`, `platform_admins`). Isso é intencional no desenho atual: acesso direto fica bloqueado e as operações devem ocorrer por funções server-side. Deve ser validado por testes de acesso negado antes de produção.
+- O advisor também reporta proteção contra senhas vazadas desativada. A tentativa anterior de habilitar esse recurso foi bloqueada pelo nível do plano Supabase; não é impeditivo para continuar a arquitetura, mas deve permanecer registrado como risco de autenticação.
+- Nenhuma migration operacional foi aplicada ao banco SaaS de testes e nenhuma consulta/escrita foi executada no banco oficial.
