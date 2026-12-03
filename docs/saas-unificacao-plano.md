@@ -104,3 +104,6 @@ Migration `saas_company_membership_and_units` aplicada somente em `nkkawojpnjdlw
 7. Manter produção e Vercel sem alterações até validação e autorização de publicação.
 
 **Limite mantido:** nenhuma escrita, migration, deploy ou alteração de configuração foi executada no projeto operacional `idqegjtqvrxytscwsqgc`. Todas as alterações de schema desta etapa foram limitadas ao banco SaaS de testes.
+
+- Migration version `20261203220156` foi registrada no histórico do banco e o SQL correspondente foi commitado em `supabase/migrations/20261203220156_saas_company_membership_and_units.sql`.
+- Tipos TypeScript foram gerados a partir do banco SaaS de testes e salvos separadamente em `src/integrations/supabase/saas-types.ts`. Eles não substituem `types.ts` operacional, que ainda representa o Central OS atual; a união dos tipos só deve ocorrer depois que o esquema operacional for reconstruído e validado no banco SaaS.
