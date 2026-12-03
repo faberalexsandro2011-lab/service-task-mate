@@ -175,3 +175,17 @@ Testes executados em transações com rollback, sem deixar registros de exemplo:
 ## Integração do código: bloqueio de segurança mantido
 A inspeção dos arquivos de autenticação confirmou que o login e o layout autenticado ainda chamam RPCs legadas de dispositivo e consultam o modelo antigo de perfis. **Essas rotas ainda não foram alteradas**: a base operacional real não possui as tabelas novas do SaaS e apontar o login para o esquema novo antes de uma implantação coordenada causaria falha de acesso.
 A branch continua sem deploy e sem alterações nas variáveis de ambiente da Vercel. O próximo passo no código é criar um resolvedor de contexto de empresa/unidade e endpoints server-side, testá-los contra o banco SaaS, e só então integrar o login com compatibilidade de transição.
+
+- A leitura de OS, estoque, frotas, componentes, instalações, movimentações, motoristas e viagens foi refinada para respeitar também o vínculo com a unidade. Um membro comum não recebe automaticamente acesso a todas as unidades da empresa; proprietário/admin/gestor da empresa têm leitura transversal, enquanto demais usuários dependem do vínculo de unidade.
+- O perfil técnico pode cadastrar/editar frotas, componentes e instalações da própria unidade, mas não pode gerir estoque nem transferir componentes.
+- O perfil gestor da empresa pode consultar todas as unidades e iniciar transferências entre elas; o vínculo de unidade continua determinando onde pode criar/editar OS e administrar registros locais.
+
+## Testes adicionais de matriz de permissões
+- Técnico: leitura de unidade própria, cadastro de frota permitido, gestão de estoque negada e transferência negada.
+- Gestor com vínculo na Unidade A1: leitura de A1 e A2 permitida; edição de OS na A1 permitida e na A2 negada; transferência entre unidades permitida.
+- Usuário sem vínculo com Empresa B: não vê unidades nem OS da Empresa B.
+- Todos os cenários foram executados em transações revertidas; nenhum dado fictício permaneceu.
+
+## Primeira camada de contexto no código
+Foi criado `src/lib/saas-context.ts`, com o resolvedor `resolveSaasTenantContext`. Ele recebe um cliente Supabase já autenticado no projeto SaaS, carrega empresas e unidades autorizadas pelas policies RLS, identifica papel de empresa e perfil de unidade e sinaliza quando a pessoa precisa escolher empresa ou unidade.
+O resolvedor não importa o cliente operacional legado nem confia em IDs enviados pelo navegador para conceder acesso. Ainda não foi ligado ao login: a autenticação atual continua no projeto operacional e a mudança só ocorrerá depois de definida e validada a transição de identidade entre os dois projetos.
