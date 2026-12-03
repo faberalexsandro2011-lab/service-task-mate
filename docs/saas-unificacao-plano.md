@@ -189,3 +189,13 @@ A branch continua sem deploy e sem alterações nas variáveis de ambiente da Ve
 ## Primeira camada de contexto no código
 Foi criado `src/lib/saas-context.ts`, com o resolvedor `resolveSaasTenantContext`. Ele recebe um cliente Supabase já autenticado no projeto SaaS, carrega empresas e unidades autorizadas pelas policies RLS, identifica papel de empresa e perfil de unidade e sinaliza quando a pessoa precisa escolher empresa ou unidade.
 O resolvedor não importa o cliente operacional legado nem confia em IDs enviados pelo navegador para conceder acesso. Ainda não foi ligado ao login: a autenticação atual continua no projeto operacional e a mudança só ocorrerá depois de definida e validada a transição de identidade entre os dois projetos.
+
+## Auditoria da identidade para o login único (03/12/2026)
+Foram consultadas somente contagens agregadas nos dois projetos:
+- Banco operacional: 15 usuários Auth, 11 identidades Auth, 1 tipo de provedor de identidade e 0 fatores MFA registrados em `auth.mfa_factors`.
+- SaaS de testes: 1 usuário Auth, 1 identidade e 0 fatores MFA.
+- O UUID do administrador de plataforma atualmente cadastrado no SaaS de testes não existe no Auth operacional; portanto, ele é uma conta de desenvolvimento separada e não deve ser tratado como identidade de produção.
+
+A documentação atual do Supabase confirma que a migração entre projetos pode preservar `auth.users`, `auth.identities`, UUIDs e hashes de senha, desde que as tabelas Auth sejam exportadas/restauradas por backup/CLI. A migração normal invalida tokens existentes porque cada projeto tem chaves de assinatura próprias; usuários precisarão autenticar novamente após o corte. Reutilizar uma chave compartilhada antiga é uma possibilidade limitada, mas não será adotada sem uma análise de segurança específica. Referências oficiais: [Migrar usuários Auth entre projetos](https://supabase.com/kb/troubleshooting/migrating-auth-users-between-projects) e [Backup e restauração com CLI](https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore).
+
+**Estratégia de identidade proposta para o ambiente de testes:** preparar uma cópia controlada das tabelas Auth necessárias, preservando UUIDs e hashes, sem trazer sessões/tokens ativos; remapear o administrador da plataforma de teste para o UUID real do administrador principal; validar login, recuperação de senha, confirmação de e-mail e MFA; só depois ligar o resolvedor de tenant ao login. Essa cópia ainda não foi executada, pois exige exportação/restauração do schema Auth, não disponível por meio das consultas SQL usadas até aqui. Nenhum dado individual de usuário foi consultado ou copiado.
