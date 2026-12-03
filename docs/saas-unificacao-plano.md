@@ -199,3 +199,14 @@ Foram consultadas somente contagens agregadas nos dois projetos:
 A documentação atual do Supabase confirma que a migração entre projetos pode preservar `auth.users`, `auth.identities`, UUIDs e hashes de senha, desde que as tabelas Auth sejam exportadas/restauradas por backup/CLI. A migração normal invalida tokens existentes porque cada projeto tem chaves de assinatura próprias; usuários precisarão autenticar novamente após o corte. Reutilizar uma chave compartilhada antiga é uma possibilidade limitada, mas não será adotada sem uma análise de segurança específica. Referências oficiais: [Migrar usuários Auth entre projetos](https://supabase.com/kb/troubleshooting/migrating-auth-users-between-projects) e [Backup e restauração com CLI](https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore).
 
 **Estratégia de identidade proposta para o ambiente de testes:** preparar uma cópia controlada das tabelas Auth necessárias, preservando UUIDs e hashes, sem trazer sessões/tokens ativos; remapear o administrador da plataforma de teste para o UUID real do administrador principal; validar login, recuperação de senha, confirmação de e-mail e MFA; só depois ligar o resolvedor de tenant ao login. Essa cópia ainda não foi executada, pois exige exportação/restauração do schema Auth, não disponível por meio das consultas SQL usadas até aqui. Nenhum dado individual de usuário foi consultado ou copiado.
+
+## Storage Central Maps isolado por empresa
+O bucket privado `central-maps` foi recriado no SaaS de testes com limite de 200 MB por arquivo, igual ao bucket operacional observado.
+- Upload, atualização e exclusão exigem papel de proprietário/admin/gestor da empresa.
+- A leitura exige que o caminho do arquivo esteja registrado em `central_maps_files` e que o usuário seja membro ativo da empresa proprietária.
+- Caminhos de arquivos devem começar com o UUID da empresa (`empresa_id/`) e a tabela de metadados possui CHECK que rejeita caminhos sem esse prefixo.
+- Nenhum arquivo ou objeto da produção foi copiado. O bucket de testes está vazio.
+
+Migrations:
+- `20261203222042_central_maps_storage_tenant_isolation`
+- `20261203222106_central_maps_storage_path_tenant_prefix`
