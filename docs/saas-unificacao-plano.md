@@ -139,3 +139,39 @@ A leitura das definições reais das funções no banco operacional confirmou de
 - A trigger `central_frota_gravar_auditoria_admin` grava mudanças, mas a autorização administrativa está separada em função global. A reimplementação deverá preservar o histórico e adicionar o identificador da empresa à auditoria.
 
 Essas constatações foram obtidas lendo definições de funções; nenhuma função, policy ou trigger foi alterada no banco operacional.
+
+## Espelhamento operacional multiempresa aplicado no banco SaaS (03/12/2026)
+O esquema operacional foi recriado vazio no projeto de testes `nkkawojpnjdlwqmxlsto`, sem copiar registros da produção:
+- 18 tabelas recriadas: OS, catálogo e movimentações de estoque, dispositivos e sessões, histórico de OS, mapas, frotas, componentes, instalações, movimentações, transferências, auditoria Central Frotas e as cinco tabelas do Central Transporte.
+- Cada tabela operacional recebeu `empresa_id`; relações com unidades, OS, frotas, componentes, viagens e membros usam chaves estrangeiras compostas para impedir ligações entre empresas diferentes.
+- Unicidade do número de série de componentes foi definida por empresa, permitindo que empresas diferentes tenham seus próprios equipamentos.
+- Sessão de dispositivo é única por usuário dentro de cada empresa; os dispositivos são vinculados a um membro da empresa.
+- RLS habilitado em todas as tabelas operacionais. As tabelas sem policies continuam bloqueadas para acesso direto, destinadas a gravação/leitura por endpoints confiáveis.
+- Os perfis por unidade agora incluem `admin_unidade`, `gestor`, `gestor_os`, `tecnico` e `visualizador`. O papel global `gestor_central` não é mais um perfil de unidade: o alcance geral fica no vínculo de empresa, evitando unidade nula e privilégios globais acidentais.
+- Ações de exclusão que anulam referências compostas foram ajustadas para limpar somente a coluna opcional, sem anular `empresa_id`.
+
+Migrations aplicadas e versionadas:
+- `20261203221010_central_os_operational_tenant_schema`
+- `20261203221050_tenant_scoped_delete_actions_and_unit_roles`
+- `20261203221320_tenant_aware_operational_rls_policies`
+- `20261203221501_transfer_authorization_by_company_or_origin_manager`
+
+## Regras RLS iniciais implementadas
+- OS: membros com papel de empresa proprietário/admin/gestor podem ler entre unidades; vínculos de unidade permitem leitura local; técnicos atualizam somente OS atribuídas; criação e edição de gestão ficam limitadas ao escopo apropriado.
+- Estoque: leitura para membros da empresa; cadastro e movimentação restritos a administrador da empresa ou gestor/admin da unidade.
+- Central Frotas: membros podem consultar; técnicos podem cadastrar/editar frotas, componentes e instalações na unidade; estoque e transferências exigem gestores/administração. A transferência é iniciada por gestor da unidade de origem ou gestor/admin da empresa, e a gestão da transferência fica limitada às unidades envolvidas.
+- Dispositivos: o próprio usuário consulta seu dispositivo; administração da empresa gerencia bloqueios.
+- Central Transporte: cadastro de motoristas é visível a membros; gestão de dispositivos fica com gestores; viagens podem ser consultadas pela empresa. Ingestão de viagens, eventos e equipamentos permanece server-side.
+- Auditorias da plataforma, auditoria de Central Frotas e tabelas internas de provisionamento continuam sem policies para usuários finais.
+
+## Testes técnicos desta etapa
+Testes executados em transações com rollback, sem deixar registros de exemplo:
+- Um usuário associado somente à Empresa A visualizou 1 OS e 1 unidade da Empresa A, sem enxergar registros da Empresa B.
+- A tentativa de associar uma OS da Empresa A a uma unidade da Empresa B foi bloqueada pela FK composta.
+- Para um usuário com perfil técnico, os helpers retornaram: pode cadastrar/editar frota = `true`; pode gerir estoque = `false`; pode transferir componentes = `false`.
+- As tabelas operacionais permaneceram com zero registros após os testes.
+- RLS está habilitado em todas as tabelas operacionais. O advisor de segurança atualmente mostra 7 tabelas sem policies, todas intencionalmente server-side (auditorias, eventos/equipamentos de viagem, instâncias, provisionamento e administradores da plataforma), além do aviso já conhecido de proteção de senha vazada desativada no plano atual.
+
+## Integração do código: bloqueio de segurança mantido
+A inspeção dos arquivos de autenticação confirmou que o login e o layout autenticado ainda chamam RPCs legadas de dispositivo e consultam o modelo antigo de perfis. **Essas rotas ainda não foram alteradas**: a base operacional real não possui as tabelas novas do SaaS e apontar o login para o esquema novo antes de uma implantação coordenada causaria falha de acesso.
+A branch continua sem deploy e sem alterações nas variáveis de ambiente da Vercel. O próximo passo no código é criar um resolvedor de contexto de empresa/unidade e endpoints server-side, testá-los contra o banco SaaS, e só então integrar o login com compatibilidade de transição.
