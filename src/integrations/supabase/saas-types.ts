@@ -452,6 +452,15 @@ export type SaasDatabase = {
         Args: { p_ator_id: string; p_payload: Json; p_plano_id: string }
         Returns: Json
       }
+      saas_admin_vincular_membro_empresa: {
+        Args: {
+          p_ator_id: string
+          p_empresa_id: string
+          p_papel_empresa: string
+          p_user_id: string
+        }
+        Returns: Json
+      }
       saas_revisar_provisionamento_atomico: {
         Args: { p_ator_id: string; p_decisao: string; p_event_id: string }
         Returns: Json
