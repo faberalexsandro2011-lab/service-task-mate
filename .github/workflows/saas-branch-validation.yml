@@ -1,0 +1,40 @@
+name: Central OS SaaS branch validation
+
+on:
+  push:
+    branches:
+      - feat/central-os-saas-unificacao
+  pull_request:
+    branches:
+      - main
+      - feat/central-os-saas-unificacao
+
+permissions:
+  contents: read
+
+concurrency:
+  group: saas-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Lint and production build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Lint
+        run: bun run lint
+
+      - name: Build
+        run: bun run build
