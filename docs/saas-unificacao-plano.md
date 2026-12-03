@@ -111,3 +111,20 @@ Migration `saas_company_membership_and_units` aplicada somente em `nkkawojpnjdlw
 - RPC `saas_admin_vincular_membro_empresa` aplicada na migration `20261203220422_saas_admin_company_membership_rpc`. Ela permite ao backend vincular um usuário existente como proprietário/admin/gestor/membro, reativa o vínculo e registra auditoria. EXECUTE está restrito a `service_role`; `anon` e `authenticated` não podem chamá-la diretamente. O SQL correspondente está versionado com o mesmo timestamp no repositório.
 - A RPC valida que o ator informado está cadastrado como administrador da plataforma. A futura ação server-side ainda deverá validar a sessão do administrador em MFA AAL2 antes de chamar a RPC; a chave `service_role` nunca poderá ir ao navegador.
 - Tipos SaaS foram regenerados após a RPC, mantendo o arquivo separado dos tipos operacionais.
+
+## Inventário confirmado diretamente no banco operacional
+A listagem de tabelas e colunas do projeto `idqegjtqvrxytscwsqgc` confirmou 20 tabelas públicas, todas com RLS habilitado:
+
+| Módulo | Tabelas | Registros observados |
+|---|---|---:|
+| Organização e acesso | `unidades`, `usuarios_unidades`, `dispositivos_acesso`, `sessoes_dispositivo_ativas` | 4 unidades; 15 vínculos; 128 dispositivos; 8 sessões |
+| Ordens de Serviço | `ordens_servico`, `historico_edicoes` | 399 OS; 170 eventos de histórico |
+| Estoque de peças | `pecas_catalogo`, `estoque_movimentacoes` | 10 itens; 21 movimentações |
+| Central Frotas | `frotas`, `componentes_frota`, `instalacoes_frota`, `movimentacoes_componentes_frota`, `transferencias_componentes_frota`, `central_frota_auditoria` | 288 frotas; 29 componentes; 38 instalações; 33 movimentações; 1 transferência; 12 registros de auditoria |
+| Mapas | `central_maps_files` | 1 arquivo cadastrado |
+| Central Transporte | `ct_dispositivos`, `ct_motoristas`, `ct_viagens`, `ct_viagem_equipamentos`, `ct_viagem_eventos` | tabelas presentes, sem registros no momento da consulta |
+
+A contagem de registros é um retrato do momento da consulta, não um valor fixo. Nenhum conteúdo de OS, cadastro pessoal, dispositivo ou viagem foi extraído; foram consultados apenas metadados e contagens.
+
+## Observação importante sobre autenticação e rotas existentes
+A inspeção do fluxo atual mostra que `src/routes/index.tsx` e `src/routes/_authenticated/route.tsx` ainda resolvem o perfil com as RPCs e consultas legadas do Central OS (incluindo a lógica histórica de `usuarios_unidades` e `has_role`). A estrutura SaaS nova tem associação empresa/membro e vínculo por unidade, mas ainda não está ligada ao login. Não alterar esse fluxo antes de reconstruir o esquema operacional no banco de testes e criar um resolvedor de contexto de empresa/unidade compatível com os dois modelos durante a transição. Isso evita redirecionamentos incorretos ou perda de acesso no sistema atual.
