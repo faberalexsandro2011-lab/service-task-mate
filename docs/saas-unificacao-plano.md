@@ -212,3 +212,6 @@ Migrations:
 - `20261203222106_central_maps_storage_path_tenant_prefix`
 
 - Detalhamento da identidade: as 11 identidades registradas usam somente o provedor `email`; os 15 usuários Auth têm vínculo em `usuarios_unidades`, sem vínculos órfãos e sem usuários Auth fora da matriz de unidades. Isso reduz a complexidade da migração: não há provedores OAuth externos nem fatores TOTP de usuário a reconfigurar neste momento.
+
+## Validação automática da branch
+Foi criado `.github/workflows/saas-branch-validation.yml`, acionado em pushes da branch de unificação e em pull requests para `main`. O pipeline executa instalação congelada com Bun, ESLint e build de produção. O workflow está ativo no GitHub; a integração ainda não retornou uma execução para o commit criado via integração, portanto o resultado de build permanece pendente de uma execução real. Nenhum deploy está configurado nesse workflow.
