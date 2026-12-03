@@ -210,3 +210,5 @@ O bucket privado `central-maps` foi recriado no SaaS de testes com limite de 200
 Migrations:
 - `20261203222042_central_maps_storage_tenant_isolation`
 - `20261203222106_central_maps_storage_path_tenant_prefix`
+
+- Detalhamento da identidade: as 11 identidades registradas usam somente o provedor `email`; os 15 usuários Auth têm vínculo em `usuarios_unidades`, sem vínculos órfãos e sem usuários Auth fora da matriz de unidades. Isso reduz a complexidade da migração: não há provedores OAuth externos nem fatores TOTP de usuário a reconfigurar neste momento.
