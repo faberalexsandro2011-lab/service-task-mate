@@ -28,7 +28,7 @@ export const Route = createFileRoute("/_authenticated")({
       }
     }
 
-    let role: "gestor" | "admin_unidade" | "tecnico" | "visualizador" = "tecnico";
+    let role: "platform_admin" | "gestor" | "admin_unidade" | "tecnico" | "visualizador" = "tecnico";
     if (navigator.onLine) {
       const userId = data.session.user.id;
       const { data: isManager, error: managerRoleError } = await supabase.rpc("has_role", {
@@ -91,9 +91,21 @@ export const Route = createFileRoute("/_authenticated")({
         }
       }
 
-      await saveOfflineRole(role);
+      const { data: isPlatformAdmin, error: platformAdminError } = await supabase.rpc("is_platform_admin");
+      if (!platformAdminError && isPlatformAdmin === true) role = "platform_admin";
+
+      if (role !== "platform_admin") await saveOfflineRole(role);
     } else {
       role = (await getOfflineRole<"gestor" | "admin_unidade" | "tecnico" | "visualizador">()) ?? "tecnico";
+    }
+
+    const isPlatformAdminArea = location.pathname === "/admin-plataforma";
+    if (role === "platform_admin" && !isPlatformAdminArea) {
+      throw redirect({ to: "/admin-plataforma", replace: true });
+    }
+    if (role !== "platform_admin" && isPlatformAdminArea) {
+      const destination = role === "gestor" ? "/dashboard" : role === "admin_unidade" ? "/painel" : role === "visualizador" ? "/visualizacao" : "/tecnico";
+      throw redirect({ to: destination, replace: true });
     }
 
     // /painel-teste permanece apenas como rota de compatibilidade.
