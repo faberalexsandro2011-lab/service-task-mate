@@ -103,6 +103,13 @@ function Index() {
       return;
     }
     setBusy(false);
+    // Administradores da plataforma SaaS não precisam de vínculo com empresa/unidade.
+    const { data: isPlatformAdmin, error: platformAdminError } = await supabase.rpc("is_platform_admin");
+    if (!platformAdminError && isPlatformAdmin === true) {
+      await navigate({ to: "/admin-plataforma", replace: true });
+      return;
+    }
+
     // No sistema multiunidade, direciona o Gestor Geral ao painel operacional,
     // sem abrir o dashboard legado que depende da tabela public.profiles.
     const { data: authData } = await supabase.auth.getUser();
