@@ -99,7 +99,7 @@ export const Route = createFileRoute("/_authenticated")({
       role = (await getOfflineRole<"gestor" | "admin_unidade" | "tecnico" | "visualizador">()) ?? "tecnico";
     }
 
-    const isPlatformAdminArea = ["/admin-plataforma", "/admin-empresas"].includes(location.pathname);
+    const isPlatformAdminArea = ["/admin-plataforma", "/admin-empresas", "/admin-usuarios"].includes(location.pathname);
     if (role === "platform_admin" && !isPlatformAdminArea) {
       throw redirect({ to: "/admin-plataforma", replace: true });
     }
