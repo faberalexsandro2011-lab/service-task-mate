@@ -60,7 +60,7 @@ Deno.serve(async (req: Request) => {
     const password = String(body.password ?? "");
     const empresaId = String(body.empresa_id ?? "");
     const papel = String(body.papel_empresa ?? "operador");
-    const allowedRoles = ["admin_empresa", "gestor", "operador", "consulta"];
+    const allowedRoles = ["admin", "gestor", "membro"];
     if (!nome || nome.length > 120) return reply({ ok: false, error: "Informe um nome válido." }, 400);
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return reply({ ok: false, error: "Informe um e-mail válido." }, 400);
     if (password.length < 8 || password.length > 128) return reply({ ok: false, error: "A senha deve ter entre 8 e 128 caracteres." }, 400);
@@ -88,7 +88,7 @@ Deno.serve(async (req: Request) => {
     const papel = body.papel_empresa === undefined ? undefined : String(body.papel_empresa);
     const ativo = typeof body.ativo === "boolean" ? body.ativo : undefined;
     if (!empresaId || !userId || (papel === undefined && ativo === undefined)) return reply({ ok: false, error: "Dados incompletos." }, 400);
-    if (papel !== undefined && !["admin_empresa", "gestor", "operador", "consulta"].includes(papel)) return reply({ ok: false, error: "Perfil inválido." }, 400);
+    if (papel !== undefined && !["admin", "gestor", "membro"].includes(papel)) return reply({ ok: false, error: "Perfil inválido." }, 400);
     const patch: Record<string, unknown> = {};
     if (papel !== undefined) patch.papel_empresa = papel;
     if (ativo !== undefined) patch.ativo = ativo;
