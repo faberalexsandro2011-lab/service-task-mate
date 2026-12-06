@@ -271,6 +271,20 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: boolean
       }
+      saas_admin_salvar_empresa: {
+        Args: {
+          p_payload: {
+            nome_legal: string
+            nome_exibicao: string
+            slug: string
+            documento_fiscal: string | null
+            email_administrativo: string
+            status?: string
+          }
+          p_ator_id: string
+        }
+        Returns: Json
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
