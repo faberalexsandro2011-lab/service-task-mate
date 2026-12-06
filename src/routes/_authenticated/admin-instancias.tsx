@@ -15,11 +15,11 @@ type Instance = {
   provisionada_em: string | null; ultimo_health_check_em: string | null;
   empresas?: { nome_exibicao: string | null; nome_legal: string } | null;
 };
-type ProvisionEvent = { id: string; empresa_id: string; instancia_id: string | null; tipo: string; status: string; mensagem_segura: string | null; iniciado_em: string; finalizado_em: string | null };
+type ProvisionEvent = { id: string; empresa_id: string; instancia_id: string | null; ator_id: string | null; ator_nome: string | null; tipo: string; status: string; mensagem_segura: string | null; iniciado_em: string; finalizado_em: string | null };
 type FormState = { empresa_id: string; provedor: string; project_ref: string; project_url: string; ambiente: "homologacao" | "producao"; status: InstanceStatus; versao_schema: string };
 const emptyForm: FormState = { empresa_id: "", provedor: "supabase", project_ref: "", project_url: "", ambiente: "homologacao", status: "solicitada", versao_schema: "" };
 const statusLabels: Record<InstanceStatus, string> = { solicitada: "Solicitada", provisionando: "Provisionando", ativa: "Ativa", erro: "Com erro", suspensa: "Suspensa", encerrada: "Encerrada" };
-const eventStatus = (status: InstanceStatus) => status === "erro" ? "falhou" : status === "solicitada" ? "iniciado" : "concluido";
+const eventStatus = () => "concluido";
 
 export const Route = createFileRoute("/_authenticated/admin-instancias")({
   head: () => ({ meta: [{ title: "Instâncias — Administração Central OS" }, { name: "description", content: "Gestão de instâncias das empresas Central OS SaaS." }] }),
@@ -85,10 +85,10 @@ function InstanciasAdmin() {
     setFormOpen(true);
   }
 
-  async function writeEvent(instanceId: string, companyId: string, type: string, status: string, message: string, actorId: string) {
+  async function writeEvent(instanceId: string, companyId: string, type: string, status: string, message: string, actorId: string, actorName: string) {
     const now = new Date().toISOString();
     const { error } = await supabase.from("eventos_provisionamento").insert({
-      empresa_id: companyId, instancia_id: instanceId, tipo: type, status,
+      empresa_id: companyId, instancia_id: instanceId, ator_id: actorId, ator_nome: actorName, tipo: type, status,
       idempotency_key: crypto.randomUUID(), tentativa: 1,
       mensagem_segura: message, iniciado_em: now, finalizado_em: now,
     });
@@ -112,7 +112,7 @@ function InstanciasAdmin() {
     const { data: authData } = await supabase.auth.getUser();
     if (!authData.user) { toast.error("Sessão expirada. Entre novamente."); return; }
     setSaving(true);
-    const payload = {
+    const previous = editingId ? await supabase.from("instancias").select("status").eq("id", editingId).maybeSingle() : null;\n    if (previous?.error) { setSaving(false); toast.error("Não foi possível verificar os dados anteriores: " + previous.error.message); return; }\n    const previousStatus = previous?.data?.status ?? null;\n    const payload = {
       empresa_id: form.empresa_id, provedor: form.provedor.trim() || "supabase",
       project_ref: form.project_ref.trim(), project_url: form.project_url.trim().replace(/\/$/, ""),
       ambiente: form.ambiente, status: form.status, versao_schema: form.versao_schema.trim() || null,
@@ -127,7 +127,7 @@ function InstanciasAdmin() {
       return;
     }
     try {
-      await writeEvent(result.data.id, result.data.empresa_id, editingId ? "atualizacao_instancia" : "cadastro_instancia", eventStatus(form.status), editingId ? "Dados da instância atualizados pelo administrador." : "Instância cadastrada manualmente pelo administrador.", authData.user.id);
+      const metadata = authData.user.user_metadata ?? {};\n      const actorName = String(metadata.full_name || metadata.name || metadata.display_name || authData.user.email || "Administrador");\n      const eventType = !editingId ? "cadastro_instancia" : previousStatus !== form.status ? "alteracao_status_instancia" : "atualizacao_instancia";\n      const eventMessage = eventType === "cadastro_instancia" ? "Instância cadastrada pelo administrador." : eventType === "alteracao_status_instancia" ? `Status alterado de ${statusLabels[previousStatus as InstanceStatus] ?? previousStatus} para ${statusLabels[form.status]}.` : "Dados da instância atualizados pelo administrador.";\n      await writeEvent(result.data.id, result.data.empresa_id, eventType, eventStatus(), eventMessage, authData.user.id, actorName);
     } catch (err) {
       setSaving(false);
       toast.error("A instância foi salva, mas o registro do histórico falhou: " + (err instanceof Error ? err.message : "erro desconhecido"));
@@ -183,7 +183,7 @@ function InstanciasAdmin() {
         </section>
         <section className="mt-6 overflow-hidden rounded-2xl border bg-card shadow-sm">
           <div className="border-b p-4"><h2 className="font-semibold">Histórico de provisionamento</h2><p className="text-xs text-muted-foreground">{selectedInstanceId ? "Eventos da instância selecionada" : "Selecione uma instância para consultar os eventos"}</p></div>
-          {!selectedInstanceId ? <p className="p-6 text-sm text-muted-foreground">Nenhuma instância selecionada.</p> : selectedEvents.length === 0 ? <p className="p-6 text-sm text-muted-foreground">Ainda não há eventos para esta instância.</p> : <div className="divide-y">{selectedEvents.map((event) => <div key={event.id} className="flex flex-col gap-1 p-4 sm:flex-row sm:items-center sm:justify-between"><div><p className="text-sm font-medium">{event.tipo.replaceAll("_", " ")}</p><p className="text-xs text-muted-foreground">{event.mensagem_segura || "Sem detalhes"}</p></div><div className="text-xs text-muted-foreground">{event.status} · {new Date(event.iniciado_em).toLocaleString("pt-BR")}</div></div>)}</div>}
+          {!selectedInstanceId ? <p className="p-6 text-sm text-muted-foreground">Nenhuma instância selecionada.</p> : selectedEvents.length === 0 ? <p className="p-6 text-sm text-muted-foreground">Ainda não há eventos para esta instância.</p> : <div className="divide-y">{selectedEvents.map((event) => <div key={event.id} className="flex flex-col gap-1 p-4 sm:flex-row sm:items-center sm:justify-between"><div><p className="text-sm font-medium">{event.tipo.replaceAll("_", " ")}</p><p className="text-xs text-muted-foreground">{event.mensagem_segura || "Sem detalhes"}</p><p className="text-xs text-muted-foreground">Responsável: {event.ator_nome || "Não identificado"}</p></div><div className="text-xs text-muted-foreground">{event.status === "concluido" ? "Concluído" : event.status} · {new Date(event.iniciado_em).toLocaleString("pt-BR")}</div></div>)}</div>}
         </section>
         <p className="mt-4 text-xs text-muted-foreground">Esta etapa registra e acompanha instâncias. A criação automática de projetos, health checks reais e integração com cofres de segredos serão etapas separadas.</p>
       </main>
