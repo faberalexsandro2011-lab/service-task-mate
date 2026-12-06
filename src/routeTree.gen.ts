@@ -18,6 +18,7 @@ import { Route as AuthenticatedAdminPlataformaRouteImport } from './routes/_auth
 import { Route as AuthenticatedAdminUsuariosRouteImport } from './routes/_authenticated/admin-usuarios'
 import { Route as AuthenticatedAdminPlanosRouteImport } from './routes/_authenticated/admin-planos'
 import { Route as AuthenticatedAdminInstanciasRouteImport } from './routes/_authenticated/admin-instancias'
+import { Route as AuthenticatedAdminAuditoriaRouteImport } from './routes/_authenticated/admin-auditoria'
 import { Route as AuthenticatedHistoricoRouteImport } from './routes/_authenticated/historico'
 import { Route as AuthenticatedPainelTesteRouteImport } from './routes/_authenticated/painel-teste'
 import { Route as AuthenticatedSolicitacoesRouteImport } from './routes/_authenticated/solicitacoes'
@@ -63,6 +64,11 @@ const AuthenticatedAdminInstanciasRoute = AuthenticatedAdminInstanciasRouteImpor
   path: '/admin-instancias',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedAdminAuditoriaRoute = AuthenticatedAdminAuditoriaRouteImport.update({
+  id: '/admin-auditoria',
+  path: '/admin-auditoria',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedAdminPlataformaRoute = AuthenticatedAdminPlataformaRouteImport.update({
   id: '/admin-plataforma',
   path: '/admin-plataforma',
@@ -98,6 +104,7 @@ const AuthenticatedVisualizacaoRoute = AuthenticatedVisualizacaoRouteImport.upda
 export interface FileRoutesByFullPath {
   '/admin-empresas': typeof AuthenticatedAdminEmpresasRoute
   '/admin-instancias': typeof AuthenticatedAdminInstanciasRoute
+  '/admin-auditoria': typeof AuthenticatedAdminAuditoriaRoute
   '/admin-plataforma': typeof AuthenticatedAdminPlataformaRoute
   '/admin-planos': typeof AuthenticatedAdminPlanosRoute
   '/admin-usuarios': typeof AuthenticatedAdminUsuariosRoute
@@ -114,6 +121,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/admin-empresas': typeof AuthenticatedAdminEmpresasRoute
+  '/admin-auditoria': typeof AuthenticatedAdminAuditoriaRoute
   '/admin-plataforma': typeof AuthenticatedAdminPlataformaRoute
   '/': typeof IndexRoute
   '/analises': typeof AuthenticatedAnalisesRoute
@@ -129,6 +137,7 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/_authenticated/admin-empresas': typeof AuthenticatedAdminEmpresasRoute
   '/_authenticated/admin-instancias': typeof AuthenticatedAdminInstanciasRoute
+  '/_authenticated/admin-auditoria': typeof AuthenticatedAdminAuditoriaRoute
   '/_authenticated/admin-plataforma': typeof AuthenticatedAdminPlataformaRoute
   '/_authenticated/admin-planos': typeof AuthenticatedAdminPlanosRoute
   '/_authenticated/analises': typeof AuthenticatedAnalisesRoute
@@ -160,6 +169,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/'
       preLoaderRoute: typeof AuthenticatedRouteRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/admin-auditoria': {
+      id: '/_authenticated/admin-auditoria'
+      path: '/admin-auditoria'
+      fullPath: '/admin-auditoria'
+      preLoaderRoute: typeof AuthenticatedAdminAuditoriaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/admin-instancias': {
       id: '/_authenticated/admin-instancias'
@@ -251,6 +267,7 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminEmpresasRoute: typeof AuthenticatedAdminEmpresasRoute
   AuthenticatedAdminInstanciasRoute: typeof AuthenticatedAdminInstanciasRoute
+  AuthenticatedAdminAuditoriaRoute: typeof AuthenticatedAdminAuditoriaRoute
   AuthenticatedAdminPlataformaRoute: typeof AuthenticatedAdminPlataformaRoute
   AuthenticatedAdminUsuariosRoute: typeof AuthenticatedAdminUsuariosRoute
   AuthenticatedAdminPlanosRoute: typeof AuthenticatedAdminPlanosRoute
@@ -266,6 +283,7 @@ interface AuthenticatedRouteRouteChildren {
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminEmpresasRoute: AuthenticatedAdminEmpresasRoute,
   AuthenticatedAdminInstanciasRoute: AuthenticatedAdminInstanciasRoute,
+  AuthenticatedAdminAuditoriaRoute: AuthenticatedAdminAuditoriaRoute,
   AuthenticatedAdminPlataformaRoute: AuthenticatedAdminPlataformaRoute,
   AuthenticatedAdminUsuariosRoute: AuthenticatedAdminUsuariosRoute,
   AuthenticatedAdminPlanosRoute: AuthenticatedAdminPlanosRoute,
