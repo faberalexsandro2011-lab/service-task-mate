@@ -13,6 +13,8 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthenticatedAnalisesRouteImport } from './routes/_authenticated/analises'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedAdminEmpresasRouteImport } from './routes/_authenticated/admin-empresas'
+import { Route as AuthenticatedAdminPlataformaRouteImport } from './routes/_authenticated/admin-plataforma'
 import { Route as AuthenticatedHistoricoRouteImport } from './routes/_authenticated/historico'
 import { Route as AuthenticatedPainelTesteRouteImport } from './routes/_authenticated/painel-teste'
 import { Route as AuthenticatedSolicitacoesRouteImport } from './routes/_authenticated/solicitacoes'
@@ -36,6 +38,16 @@ const AuthenticatedAnalisesRoute = AuthenticatedAnalisesRouteImport.update({
 const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedAdminEmpresasRoute = AuthenticatedAdminEmpresasRouteImport.update({
+  id: '/admin-empresas',
+  path: '/admin-empresas',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedAdminPlataformaRoute = AuthenticatedAdminPlataformaRouteImport.update({
+  id: '/admin-plataforma',
+  path: '/admin-plataforma',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedPainelTesteRoute = AuthenticatedPainelTesteRouteImport.update({
@@ -66,6 +78,8 @@ const AuthenticatedVisualizacaoRoute = AuthenticatedVisualizacaoRouteImport.upda
 } as any)
 
 export interface FileRoutesByFullPath {
+  '/admin-empresas': typeof AuthenticatedAdminEmpresasRoute
+  '/admin-plataforma': typeof AuthenticatedAdminPlataformaRoute
   '/': typeof IndexRoute
   '/analises': typeof AuthenticatedAnalisesRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
@@ -77,6 +91,8 @@ export interface FileRoutesByFullPath {
   '/visualizacao': typeof AuthenticatedVisualizacaoRoute
 }
 export interface FileRoutesByTo {
+  '/admin-empresas': typeof AuthenticatedAdminEmpresasRoute
+  '/admin-plataforma': typeof AuthenticatedAdminPlataformaRoute
   '/': typeof IndexRoute
   '/analises': typeof AuthenticatedAnalisesRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
@@ -89,6 +105,8 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/_authenticated/admin-empresas': typeof AuthenticatedAdminEmpresasRoute
+  '/_authenticated/admin-plataforma': typeof AuthenticatedAdminPlataformaRoute
   '/_authenticated/analises': typeof AuthenticatedAnalisesRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/historico': typeof AuthenticatedHistoricoRoute
@@ -118,6 +136,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/'
       preLoaderRoute: typeof AuthenticatedRouteRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/admin-empresas': {
+      id: '/_authenticated/admin-empresas'
+      path: '/admin-empresas'
+      fullPath: '/admin-empresas'
+      preLoaderRoute: typeof AuthenticatedAdminEmpresasRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin-plataforma': {
+      id: '/_authenticated/admin-plataforma'
+      path: '/admin-plataforma'
+      fullPath: '/admin-plataforma'
+      preLoaderRoute: typeof AuthenticatedAdminPlataformaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/analises': {
       id: '/_authenticated/analises'
@@ -172,6 +204,8 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAdminEmpresasRoute: typeof AuthenticatedAdminEmpresasRoute
+  AuthenticatedAdminPlataformaRoute: typeof AuthenticatedAdminPlataformaRoute
   AuthenticatedAnalisesRoute: typeof AuthenticatedAnalisesRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedHistoricoRoute: typeof AuthenticatedHistoricoRoute
@@ -182,6 +216,8 @@ interface AuthenticatedRouteRouteChildren {
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAdminEmpresasRoute: AuthenticatedAdminEmpresasRoute,
+  AuthenticatedAdminPlataformaRoute: AuthenticatedAdminPlataformaRoute,
   AuthenticatedAnalisesRoute: AuthenticatedAnalisesRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedHistoricoRoute: AuthenticatedHistoricoRoute,
