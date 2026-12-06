@@ -15,6 +15,7 @@ import { Route as AuthenticatedAnalisesRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedAdminEmpresasRouteImport } from './routes/_authenticated/admin-empresas'
 import { Route as AuthenticatedAdminPlataformaRouteImport } from './routes/_authenticated/admin-plataforma'
+import { Route as AuthenticatedAdminUsuariosRouteImport } from './routes/_authenticated/admin-usuarios'
 import { Route as AuthenticatedHistoricoRouteImport } from './routes/_authenticated/historico'
 import { Route as AuthenticatedPainelTesteRouteImport } from './routes/_authenticated/painel-teste'
 import { Route as AuthenticatedSolicitacoesRouteImport } from './routes/_authenticated/solicitacoes'
@@ -43,6 +44,11 @@ const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
 const AuthenticatedAdminEmpresasRoute = AuthenticatedAdminEmpresasRouteImport.update({
   id: '/admin-empresas',
   path: '/admin-empresas',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedAdminUsuariosRoute = AuthenticatedAdminUsuariosRouteImport.update({
+  id: '/admin-usuarios',
+  path: '/admin-usuarios',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedAdminPlataformaRoute = AuthenticatedAdminPlataformaRouteImport.update({
@@ -80,6 +86,7 @@ const AuthenticatedVisualizacaoRoute = AuthenticatedVisualizacaoRouteImport.upda
 export interface FileRoutesByFullPath {
   '/admin-empresas': typeof AuthenticatedAdminEmpresasRoute
   '/admin-plataforma': typeof AuthenticatedAdminPlataformaRoute
+  '/admin-usuarios': typeof AuthenticatedAdminUsuariosRoute
   '/': typeof IndexRoute
   '/analises': typeof AuthenticatedAnalisesRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
@@ -144,6 +151,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminEmpresasRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/admin-usuarios': {
+      id: '/_authenticated/admin-usuarios'
+      path: '/admin-usuarios'
+      fullPath: '/admin-usuarios'
+      preLoaderRoute: typeof AuthenticatedAdminUsuariosRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/admin-plataforma': {
       id: '/_authenticated/admin-plataforma'
       path: '/admin-plataforma'
@@ -206,6 +220,7 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminEmpresasRoute: typeof AuthenticatedAdminEmpresasRoute
   AuthenticatedAdminPlataformaRoute: typeof AuthenticatedAdminPlataformaRoute
+  AuthenticatedAdminUsuariosRoute: typeof AuthenticatedAdminUsuariosRoute
   AuthenticatedAnalisesRoute: typeof AuthenticatedAnalisesRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedHistoricoRoute: typeof AuthenticatedHistoricoRoute
@@ -218,6 +233,7 @@ interface AuthenticatedRouteRouteChildren {
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminEmpresasRoute: AuthenticatedAdminEmpresasRoute,
   AuthenticatedAdminPlataformaRoute: AuthenticatedAdminPlataformaRoute,
+  AuthenticatedAdminUsuariosRoute: AuthenticatedAdminUsuariosRoute,
   AuthenticatedAnalisesRoute: AuthenticatedAnalisesRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedHistoricoRoute: AuthenticatedHistoricoRoute,
