@@ -112,7 +112,10 @@ function InstanciasAdmin() {
     const { data: authData } = await supabase.auth.getUser();
     if (!authData.user) { toast.error("Sessão expirada. Entre novamente."); return; }
     setSaving(true);
-    const previous = editingId ? await supabase.from("instancias").select("status").eq("id", editingId).maybeSingle() : null;\n    if (previous?.error) { setSaving(false); toast.error("Não foi possível verificar os dados anteriores: " + previous.error.message); return; }\n    const previousStatus = previous?.data?.status ?? null;\n    const payload = {
+    const previous = editingId ? await supabase.from("instancias").select("status").eq("id", editingId).maybeSingle() : null;
+    if (previous?.error) { setSaving(false); toast.error("Não foi possível verificar os dados anteriores: " + previous.error.message); return; }
+    const previousStatus = previous?.data?.status ?? null;
+    const payload = {
       empresa_id: form.empresa_id, provedor: form.provedor.trim() || "supabase",
       project_ref: form.project_ref.trim(), project_url: form.project_url.trim().replace(/\/$/, ""),
       ambiente: form.ambiente, status: form.status, versao_schema: form.versao_schema.trim() || null,
