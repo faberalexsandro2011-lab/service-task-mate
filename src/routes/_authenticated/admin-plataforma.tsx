@@ -46,7 +46,7 @@ function AdminPlataforma() {
 
   const modules = [
     { title: "Empresas", detail: "Cadastro e gestão de clientes SaaS", icon: Building2 },
-    { title: "Usuários", detail: "Contas e permissões da plataforma", icon: Users },
+    { title: "Usuários", detail: "Contas e permissões da plataforma", icon: Users, path: "/admin-usuarios" },
     { title: "Planos e assinaturas", detail: "Configuração comercial e cobrança", icon: CreditCard },
     { title: "Auditoria", detail: "Histórico de ações administrativas", icon: ScrollText },
   ];
@@ -96,11 +96,11 @@ function AdminPlataforma() {
           {modules.map((item) => {
             const Icon = item.icon;
             return (
-              <button type="button" key={item.title} onClick={() => { if (item.title === "Empresas") void navigate({ to: "/admin-empresas" }); }} className={"rounded-xl border bg-card p-5 text-left transition-colors " + (item.title === "Empresas" ? "hover:border-primary/50 hover:bg-muted/40" : "cursor-default")}>
+              <button type="button" key={item.title} onClick={() => { if (item.title === "Empresas") void navigate({ to: "/admin-empresas" }); else if (item.title === "Usuários") void navigate({ to: "/admin-usuarios" }); }} className={"rounded-xl border bg-card p-5 text-left transition-colors " + (["Empresas", "Usuários"].includes(item.title) ? "hover:border-primary/50 hover:bg-muted/40" : "cursor-default")}>
                 <Icon className="size-6 text-primary" />
                 <h3 className="mt-4 font-semibold">{item.title}</h3>
                 <p className="mt-1 text-sm text-muted-foreground">{item.detail}</p>
-                <p className="mt-4 text-xs font-medium text-primary">{item.title === "Empresas" ? "Abrir módulo →" : "Módulo em preparação"}</p>
+                <p className="mt-4 text-xs font-medium text-primary">{["Empresas", "Usuários"].includes(item.title) ? "Abrir módulo →" : "Módulo em preparação"}</p>
               </button>
             );
           })}
