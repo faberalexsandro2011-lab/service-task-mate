@@ -16,6 +16,7 @@ import { Route as AuthenticatedDashboardRouteImport } from './routes/_authentica
 import { Route as AuthenticatedAdminEmpresasRouteImport } from './routes/_authenticated/admin-empresas'
 import { Route as AuthenticatedAdminPlataformaRouteImport } from './routes/_authenticated/admin-plataforma'
 import { Route as AuthenticatedAdminUsuariosRouteImport } from './routes/_authenticated/admin-usuarios'
+import { Route as AuthenticatedAdminPlanosRouteImport } from './routes/_authenticated/admin-planos'
 import { Route as AuthenticatedHistoricoRouteImport } from './routes/_authenticated/historico'
 import { Route as AuthenticatedPainelTesteRouteImport } from './routes/_authenticated/painel-teste'
 import { Route as AuthenticatedSolicitacoesRouteImport } from './routes/_authenticated/solicitacoes'
@@ -49,6 +50,11 @@ const AuthenticatedAdminEmpresasRoute = AuthenticatedAdminEmpresasRouteImport.up
 const AuthenticatedAdminUsuariosRoute = AuthenticatedAdminUsuariosRouteImport.update({
   id: '/admin-usuarios',
   path: '/admin-usuarios',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedAdminPlanosRoute = AuthenticatedAdminPlanosRouteImport.update({
+  id: '/admin-planos',
+  path: '/admin-planos',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedAdminPlataformaRoute = AuthenticatedAdminPlataformaRouteImport.update({
@@ -86,7 +92,9 @@ const AuthenticatedVisualizacaoRoute = AuthenticatedVisualizacaoRouteImport.upda
 export interface FileRoutesByFullPath {
   '/admin-empresas': typeof AuthenticatedAdminEmpresasRoute
   '/admin-plataforma': typeof AuthenticatedAdminPlataformaRoute
+  '/admin-planos': typeof AuthenticatedAdminPlanosRoute
   '/admin-usuarios': typeof AuthenticatedAdminUsuariosRoute
+  '/admin-planos': typeof AuthenticatedAdminPlanosRoute
   '/': typeof IndexRoute
   '/analises': typeof AuthenticatedAnalisesRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
@@ -114,6 +122,7 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/_authenticated/admin-empresas': typeof AuthenticatedAdminEmpresasRoute
   '/_authenticated/admin-plataforma': typeof AuthenticatedAdminPlataformaRoute
+  '/_authenticated/admin-planos': typeof AuthenticatedAdminPlanosRoute
   '/_authenticated/analises': typeof AuthenticatedAnalisesRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/historico': typeof AuthenticatedHistoricoRoute
@@ -149,6 +158,13 @@ declare module '@tanstack/react-router' {
       path: '/admin-empresas'
       fullPath: '/admin-empresas'
       preLoaderRoute: typeof AuthenticatedAdminEmpresasRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin-planos': {
+      id: '/_authenticated/admin-planos'
+      path: '/admin-planos'
+      fullPath: '/admin-planos'
+      preLoaderRoute: typeof AuthenticatedAdminPlanosRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/admin-usuarios': {
@@ -221,6 +237,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminEmpresasRoute: typeof AuthenticatedAdminEmpresasRoute
   AuthenticatedAdminPlataformaRoute: typeof AuthenticatedAdminPlataformaRoute
   AuthenticatedAdminUsuariosRoute: typeof AuthenticatedAdminUsuariosRoute
+  AuthenticatedAdminPlanosRoute: typeof AuthenticatedAdminPlanosRoute
   AuthenticatedAnalisesRoute: typeof AuthenticatedAnalisesRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedHistoricoRoute: typeof AuthenticatedHistoricoRoute
@@ -234,6 +251,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminEmpresasRoute: AuthenticatedAdminEmpresasRoute,
   AuthenticatedAdminPlataformaRoute: AuthenticatedAdminPlataformaRoute,
   AuthenticatedAdminUsuariosRoute: AuthenticatedAdminUsuariosRoute,
+  AuthenticatedAdminPlanosRoute: AuthenticatedAdminPlanosRoute,
   AuthenticatedAnalisesRoute: AuthenticatedAnalisesRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedHistoricoRoute: AuthenticatedHistoricoRoute,
