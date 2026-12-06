@@ -130,7 +130,11 @@ function InstanciasAdmin() {
       return;
     }
     try {
-      const metadata = authData.user.user_metadata ?? {};\n      const actorName = String(metadata.full_name || metadata.name || metadata.display_name || authData.user.email || "Administrador");\n      const eventType = !editingId ? "cadastro_instancia" : previousStatus !== form.status ? "alteracao_status_instancia" : "atualizacao_instancia";\n      const eventMessage = eventType === "cadastro_instancia" ? "Instância cadastrada pelo administrador." : eventType === "alteracao_status_instancia" ? `Status alterado de ${statusLabels[previousStatus as InstanceStatus] ?? previousStatus} para ${statusLabels[form.status]}.` : "Dados da instância atualizados pelo administrador.";\n      await writeEvent(result.data.id, result.data.empresa_id, eventType, eventStatus(), eventMessage, authData.user.id, actorName);
+      const metadata = authData.user.user_metadata ?? {};
+      const actorName = String(metadata.full_name || metadata.name || metadata.display_name || authData.user.email || "Administrador");
+      const eventType = !editingId ? "cadastro_instancia" : previousStatus !== form.status ? "alteracao_status_instancia" : "atualizacao_instancia";
+      const eventMessage = eventType === "cadastro_instancia" ? "Instância cadastrada pelo administrador." : eventType === "alteracao_status_instancia" ? `Status alterado de ${statusLabels[previousStatus as InstanceStatus] ?? previousStatus} para ${statusLabels[form.status]}.` : "Dados da instância atualizados pelo administrador.";
+      await writeEvent(result.data.id, result.data.empresa_id, eventType, eventStatus(), eventMessage, authData.user.id, actorName);
     } catch (err) {
       setSaving(false);
       toast.error("A instância foi salva, mas o registro do histórico falhou: " + (err instanceof Error ? err.message : "erro desconhecido"));
