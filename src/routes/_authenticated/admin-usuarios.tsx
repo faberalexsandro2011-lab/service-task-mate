@@ -13,10 +13,9 @@ type Member = {
   email: string; nome: string; empresa_nome: string; created_at: string;
 };
 const roles = [
-  { value: "admin_empresa", label: "Administrador da empresa" },
+  { value: "admin", label: "Administrador da empresa" },
   { value: "gestor", label: "Gestor" },
-  { value: "operador", label: "Operador" },
-  { value: "consulta", label: "Somente consulta" },
+  { value: "membro", label: "Operador / membro" },
 ];
 
 export const Route = createFileRoute("/_authenticated/admin-usuarios")({
@@ -35,7 +34,7 @@ function UsuariosAdmin() {
   const [nome, setNome] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [papel, setPapel] = useState("operador");
+  const [papel, setPapel] = useState("membro");
   const [filterCompany, setFilterCompany] = useState("todas");
 
   async function load() {
@@ -65,7 +64,7 @@ function UsuariosAdmin() {
     setSaving(false);
     if (error || !data?.ok) { toast.error(data?.error ?? "Não foi possível criar o usuário."); return; }
     toast.success("Usuário criado e vinculado à empresa.");
-    setFormOpen(false); setNome(""); setEmail(""); setPassword(""); setPapel("operador");
+    setFormOpen(false); setNome(""); setEmail(""); setPassword(""); setPapel("membro");
     await load();
   }
 
