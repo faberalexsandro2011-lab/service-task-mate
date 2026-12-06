@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Building2, LogOut, ShieldCheck, Users, CreditCard, ScrollText } from "lucide-react";
+import { Building2, LogOut, ShieldCheck, Users, CreditCard, ScrollText, Database } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 
@@ -40,6 +40,7 @@ function AdminPlataforma() {
     { title: "Empresas", detail: "Cadastro e gestão de clientes SaaS", icon: Building2, path: "/admin-empresas" },
     { title: "Usuários", detail: "Contas e permissões da plataforma", icon: Users, path: "/admin-usuarios" },
     { title: "Planos e assinaturas", detail: "Configuração comercial e cobrança", icon: CreditCard, path: "/admin-planos" },
+    { title: "Instâncias e provisionamento", detail: "Projetos e ambientes das empresas", icon: Database, path: "/admin-instancias" },
     { title: "Auditoria", detail: "Histórico de ações administrativas", icon: ScrollText },
   ];
 
@@ -70,12 +71,12 @@ function AdminPlataforma() {
             </div>
           </div>
         </section>
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {modules.map((item) => {
             const Icon = item.icon;
             const enabled = Boolean(item.path);
             return (
-              <button type="button" key={item.title} disabled={!enabled} onClick={() => item.path && void navigate({ to: item.path as "/admin-empresas" | "/admin-usuarios" | "/admin-planos" })} className={"rounded-xl border bg-card p-5 text-left transition-colors " + (enabled ? "hover:border-primary/50 hover:bg-muted/40" : "cursor-default opacity-70")}>
+              <button type="button" key={item.title} disabled={!enabled} onClick={() => item.path && void navigate({ to: item.path as "/admin-empresas" | "/admin-usuarios" | "/admin-planos" | "/admin-instancias" })} className={"rounded-xl border bg-card p-5 text-left transition-colors " + (enabled ? "hover:border-primary/50 hover:bg-muted/40" : "cursor-default opacity-70")}>
                 <Icon className="size-6 text-primary" />
                 <h3 className="mt-4 font-semibold">{item.title}</h3>
                 <p className="mt-1 text-sm text-muted-foreground">{item.detail}</p>
