@@ -141,9 +141,15 @@ function EmpresasAdmin() {
       email_administrativo: email,
       status: form.status,
     };
+    const { data: authData } = await supabase.auth.getUser();
     const result = editingId
       ? await supabase.from("empresas").update(payload).eq("id", editingId)
-      : await supabase.from("empresas").insert(payload);
+      : authData.user
+        ? await supabase.rpc("saas_admin_salvar_empresa", {
+            p_payload: payload,
+            p_ator_id: authData.user.id,
+          })
+        : { error: new Error("Sessão expirada. Entre novamente.") };
     setSaving(false);
     if (result.error) {
       const message = result.error.code === "23505"
