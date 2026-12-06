@@ -39,6 +39,7 @@ function PlanosAdmin() {
   const [subStatus, setSubStatus] = useState("trial");
   const [periodStart, setPeriodStart] = useState("");
   const [periodEnd, setPeriodEnd] = useState("");
+  const [periodDrafts, setPeriodDrafts] = useState<Record<string, { start: string; end: string }>>({});
 
   async function load() {
     setLoading(true);
@@ -123,6 +124,24 @@ function PlanosAdmin() {
     toast.success("Status da assinatura atualizado."); await load();
   }
 
+  async function saveSubscriptionPeriod(subscription: Subscription) {
+    const currentStart = subscription.periodo_atual_inicio ? new Date(subscription.periodo_atual_inicio).toISOString().slice(0, 10) : "";
+    const currentEnd = subscription.periodo_atual_fim ? new Date(subscription.periodo_atual_fim).toISOString().slice(0, 10) : "";
+    const draft = periodDrafts[subscription.id] ?? { start: currentStart, end: currentEnd };
+    if (draft.start && draft.end && draft.end < draft.start) {
+      toast.error("A data final não pode ser anterior à data inicial.");
+      return;
+    }
+    const { error } = await supabase.from("assinaturas").update({
+      periodo_atual_inicio: draft.start ? new Date(draft.start + "T00:00:00").toISOString() : null,
+      periodo_atual_fim: draft.end ? new Date(draft.end + "T23:59:59").toISOString() : null,
+    }).eq("id", subscription.id);
+    if (error) { toast.error("Não foi possível atualizar o período: " + error.message); return; }
+    toast.success("Período da assinatura atualizado.");
+    setPeriodDrafts((current) => { const next = { ...current }; delete next[subscription.id]; return next; });
+    await load();
+  }
+
   return (
     <div className="min-h-screen bg-muted/30">
       <header className="border-b bg-background"><div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-4">
@@ -168,7 +187,21 @@ function PlanosAdmin() {
         </section>
         <section className="overflow-hidden rounded-2xl border bg-card">
           <div className="border-b p-4"><h2 className="font-semibold">Assinaturas das empresas</h2></div>
-          {loading ? <p className="p-6 text-sm text-muted-foreground">Carregando...</p> : subscriptions.length === 0 ? <p className="p-8 text-center text-sm text-muted-foreground">Nenhuma assinatura cadastrada.</p> : <div className="divide-y">{subscriptions.map((s) => <div key={s.id} className="grid gap-3 p-4 md:grid-cols-[1fr_1fr_190px] md:items-center"><div><p className="font-medium">{s.empresas?.nome_exibicao || s.empresas?.nome_legal || "Empresa"}</p><p className="text-sm text-muted-foreground">{s.planos?.nome || "Plano"}</p></div><div className="text-xs text-muted-foreground"><p>Início: {new Date(s.inicio_em).toLocaleDateString("pt-BR")}</p><p>Período: {s.periodo_atual_inicio ? new Date(s.periodo_atual_inicio).toLocaleDateString("pt-BR") : "—"} até {s.periodo_atual_fim ? new Date(s.periodo_atual_fim).toLocaleDateString("pt-BR") : "—"}</p></div><select aria-label="Status da assinatura" className="h-9 rounded-md border bg-background px-2 text-sm" value={s.status} onChange={(e) => void updateSubscription(s, e.target.value)}>{statuses.map((st) => <option key={st.value} value={st.value}>{st.label}</option>)}</select></div>)}</div>}
+          {loading ? <p className="p-6 text-sm text-muted-foreground">Carregando...</p> : subscriptions.length === 0 ? <p className="p-8 text-center text-sm text-muted-foreground">Nenhuma assinatura cadastrada.</p> : <div className="divide-y">{subscriptions.map((s) => {
+            const savedStart = s.periodo_atual_inicio ? new Date(s.periodo_atual_inicio).toISOString().slice(0, 10) : "";
+            const savedEnd = s.periodo_atual_fim ? new Date(s.periodo_atual_fim).toISOString().slice(0, 10) : "";
+            const draft = periodDrafts[s.id] ?? { start: savedStart, end: savedEnd };
+            return <div key={s.id} className="grid gap-3 p-4 md:grid-cols-[1fr_1fr_190px] md:items-center">
+              <div><p className="font-medium">{s.empresas?.nome_exibicao || s.empresas?.nome_legal || "Empresa"}</p><p className="text-sm text-muted-foreground">{s.planos?.nome || "Plano"}</p></div>
+              <div className="text-xs text-muted-foreground"><p>Início: {new Date(s.inicio_em).toLocaleDateString("pt-BR")}</p><p>Período: {s.periodo_atual_inicio ? new Date(s.periodo_atual_inicio).toLocaleDateString("pt-BR") : "—"} até {s.periodo_atual_fim ? new Date(s.periodo_atual_fim).toLocaleDateString("pt-BR") : "—"}</p></div>
+              <select aria-label="Status da assinatura" className="h-9 rounded-md border bg-background px-2 text-sm" value={s.status} onChange={(e) => void updateSubscription(s, e.target.value)}>{statuses.map((st) => <option key={st.value} value={st.value}>{st.label}</option>)}</select>
+              <div className="grid gap-2 sm:grid-cols-2 md:col-span-3 md:grid-cols-[1fr_1fr_auto] md:items-end">
+                <div className="grid gap-1"><Label>Início do período</Label><Input type="date" value={draft.start} onChange={(e) => setPeriodDrafts((current) => ({ ...current, [s.id]: { ...draft, start: e.target.value } }))} /></div>
+                <div className="grid gap-1"><Label>Fim do período</Label><Input type="date" value={draft.end} onChange={(e) => setPeriodDrafts((current) => ({ ...current, [s.id]: { ...draft, end: e.target.value } }))} /></div>
+                <Button size="sm" variant="outline" onClick={() => void saveSubscriptionPeriod(s)}>Salvar período</Button>
+              </div>
+            </div>;
+          })}</div>}
         </section>
         <p className="mt-4 text-xs text-muted-foreground">O cadastro atual controla limites, recursos e status. Valores, cobrança automática e integração de pagamento ainda não estão configurados neste banco.</p>
       </main>
