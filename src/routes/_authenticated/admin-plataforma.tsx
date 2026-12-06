@@ -96,12 +96,12 @@ function AdminPlataforma() {
           {modules.map((item) => {
             const Icon = item.icon;
             return (
-              <div key={item.title} className="rounded-xl border bg-card p-5">
+              <button type="button" key={item.title} onClick={() => { if (item.title === "Empresas") void navigate({ to: "/admin-plataforma/empresas" }); }} className={"rounded-xl border bg-card p-5 text-left transition-colors " + (item.title === "Empresas" ? "hover:border-primary/50 hover:bg-muted/40" : "cursor-default")}>
                 <Icon className="size-6 text-primary" />
                 <h3 className="mt-4 font-semibold">{item.title}</h3>
                 <p className="mt-1 text-sm text-muted-foreground">{item.detail}</p>
-                <p className="mt-4 text-xs text-muted-foreground">Módulo em preparação</p>
-              </div>
+                <p className="mt-4 text-xs font-medium text-primary">{item.title === "Empresas" ? "Abrir módulo →" : "Módulo em preparação"}</p>
+              </button>
             );
           })}
         </div>
