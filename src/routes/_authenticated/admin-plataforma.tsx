@@ -41,7 +41,7 @@ function AdminPlataforma() {
     { title: "Usuários", detail: "Contas e permissões da plataforma", icon: Users, path: "/admin-usuarios" },
     { title: "Planos e assinaturas", detail: "Configuração comercial e cobrança", icon: CreditCard, path: "/admin-planos" },
     { title: "Instâncias e provisionamento", detail: "Projetos e ambientes das empresas", icon: Database, path: "/admin-instancias" },
-    { title: "Auditoria", detail: "Histórico de ações administrativas", icon: ScrollText },
+    { title: "Auditoria", detail: "Histórico de ações administrativas", icon: ScrollText, path: "/admin-auditoria" },
   ];
 
   return (
@@ -76,7 +76,7 @@ function AdminPlataforma() {
             const Icon = item.icon;
             const enabled = Boolean(item.path);
             return (
-              <button type="button" key={item.title} disabled={!enabled} onClick={() => item.path && void navigate({ to: item.path as "/admin-empresas" | "/admin-usuarios" | "/admin-planos" | "/admin-instancias" })} className={"rounded-xl border bg-card p-5 text-left transition-colors " + (enabled ? "hover:border-primary/50 hover:bg-muted/40" : "cursor-default opacity-70")}>
+              <button type="button" key={item.title} disabled={!enabled} onClick={() => item.path && void navigate({ to: item.path as "/admin-empresas" | "/admin-usuarios" | "/admin-planos" | "/admin-instancias" | "/admin-auditoria" })} className={"rounded-xl border bg-card p-5 text-left transition-colors " + (enabled ? "hover:border-primary/50 hover:bg-muted/40" : "cursor-default opacity-70")}>
                 <Icon className="size-6 text-primary" />
                 <h3 className="mt-4 font-semibold">{item.title}</h3>
                 <p className="mt-1 text-sm text-muted-foreground">{item.detail}</p>
