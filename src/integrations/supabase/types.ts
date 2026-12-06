@@ -14,6 +14,42 @@ export type Database = {
   }
   public: {
     Tables: {
+      empresas: {
+        Row: {
+          id: string
+          nome_legal: string
+          nome_exibicao: string
+          slug: string
+          documento_fiscal: string | null
+          email_administrativo: string
+          status: string
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          nome_legal: string
+          nome_exibicao: string
+          slug: string
+          documento_fiscal?: string | null
+          email_administrativo: string
+          status?: string
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          nome_legal?: string
+          nome_exibicao?: string
+          slug?: string
+          documento_fiscal?: string | null
+          email_administrativo?: string
+          status?: string
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       historico_edicoes: {
         Row: {
           acao: string
