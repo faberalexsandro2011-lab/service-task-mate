@@ -102,6 +102,18 @@ As migrations SaaS atualmente presentes não formam, sozinhas, uma sequência in
 
 Portanto, uma baseline não pode ser criada apenas concatenando os oito arquivos visíveis. Primeiro é necessário recuperar ou reproduzir com validação os objetos da fundação ausente: schema `private`, tabelas SaaS centrais, RPCs de administração/provisionamento, funções auxiliares, grants e policies iniciais.
 
+## Snapshots de referência já salvos na branch
+
+Os seguintes arquivos foram extraídos por consultas de catálogo no banco SaaS de testes e conferidos no GitHub:
+
+- `docs/reference/saas-core-tables.snapshot.sql`: 13 tabelas centrais SaaS, colunas, defaults, constraints e ativação de RLS.
+- `docs/reference/saas-functions.snapshot.sql`: 27 funções `public` e `private`, definições e grants EXECUTE observados.
+- `docs/reference/saas-rls-policies.snapshot.sql`: 63 políticas RLS atuais nos schemas `public` e `storage`.
+- `docs/reference/saas-triggers.snapshot.sql`: 17 triggers não internos de `public` e `storage`.
+- `docs/reference/saas-indexes.snapshot.sql`: 102 índices observados em `public` e `storage`.
+
+**Atenção:** os arquivos são snapshots de referência, não migrations prontas. Em particular, o snapshot de tabelas cobre apenas as tabelas centrais SaaS, não o espelho operacional completo. Os snapshots não substituem configuração de extensões, grants de tabelas, Storage bucket, autenticação nem dados iniciais. Não aplicar diretamente em banco existente.
+
 ## Próximas etapas seguras
 
 1. Recuperar o SQL exato das 14 migrations a partir de qualquer histórico/backup disponível; se impossível, reconstruir objeto por objeto a partir dos catálogos do banco de testes.
