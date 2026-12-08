@@ -73,7 +73,7 @@ O catálogo mostrou políticas em 24 das 29 tabelas. As cinco tabelas sem polít
 - Operação: `ordens_servico`, `pecas_catalogo`, `estoque_movimentacoes`, `frotas`, `componentes_frota`, `instalacoes_frota`, `movimentacoes_componentes_frota`, `transferencias_componentes_frota`, `historico_edicoes`, `central_maps_files`.
 - Dispositivos e transporte: `dispositivos_acesso`, `sessoes_dispositivo_ativas`, `ct_dispositivos`, `ct_motoristas`, `ct_viagens`.
 
-As policies foram consultadas por nome e comando; a revisão de autorização por perfil ainda exige testes com usuários de cada papel em uma instância descartável.
+As policies foram consultadas por nome e comando; a revisão de autorização por perfil ainda exige testes com usuários de cada papel em uma instância descartável. A leitura de ACLs explícitas confirmou grants amplos para `anon` e `authenticated` na maioria das tabelas públicas; isso não ignora o RLS, mas reforça a necessidade de testar cada policy com os papéis reais e considerar grants mínimos na baseline, sem alterar o banco atual.
 
 ## Alertas de desempenho
 
@@ -143,8 +143,9 @@ Os seguintes arquivos foram extraídos por consultas de catálogo no banco SaaS 
 - `docs/reference/saas-rls-policies.snapshot.sql`: 63 políticas RLS atuais nos schemas `public` e `storage`.
 - `docs/reference/saas-triggers.snapshot.sql`: 17 triggers não internos de `public` e `storage`.
 - `docs/reference/saas-indexes.snapshot.sql`: 102 índices observados em `public` e `storage`.
+- `docs/reference/saas-privileges-storage.snapshot.sql`: extensões, bucket `central-maps`, ACLs explícitas de schemas e tabelas.
 
-**Atenção:** os arquivos são snapshots de referência, não migrations prontas. Em particular, o snapshot de tabelas cobre apenas as tabelas centrais SaaS, não o espelho operacional completo. Os snapshots não substituem configuração de extensões, grants de tabelas, Storage bucket, autenticação nem dados iniciais. Não aplicar diretamente em banco existente.
+**Atenção:** os arquivos são snapshots de referência, não migrations prontas. Em particular, o snapshot de tabelas cobre apenas as tabelas centrais SaaS, não o espelho operacional completo. O snapshot adicional de privilégios/Storage registra as ACLs e o bucket observados, mas não substitui a configuração de autenticação, os dados iniciais nem a criação gerenciada dos schemas/extensões do Supabase. Não aplicar diretamente em banco existente.
 
 ## Próximas etapas seguras
 
