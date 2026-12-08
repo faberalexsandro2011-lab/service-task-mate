@@ -13,6 +13,7 @@ Branch de aplicação: `feat/central-os-saas-unificacao`
 - 24 migrations registradas em `supabase_migrations.schema_migrations`.
 - 73 arquivos de migration na branch consultada.
 - 14 migrations registradas no banco não possuem arquivo correspondente na branch atual.
+- 8 migrations SaaS/tenant estão presentes na branch: fundação de membros/unidades, RPC de vínculo, schema operacional tenant, papéis/exclusões, RLS operacional, isolamento Storage, prefixo Storage e restrição das funções internas de trigger.
 - A diferença não deve ser corrigida copiando migrations operacionais indiscriminadamente nem inserindo versões falsas no histórico.
 
 ## Tabelas observadas
@@ -23,28 +24,43 @@ Branch de aplicação: `feat/central-os-saas-unificacao`
 ### Operação Central OS / frota / transporte
 `ordens_servico`, `historico_edicoes`, `pecas_catalogo`, `estoque_movimentacoes`, `frotas`, `componentes_frota`, `instalacoes_frota`, `movimentacoes_componentes_frota`, `transferencias_componentes_frota`, `central_frota_auditoria`, `central_maps_files`, `ct_dispositivos`, `ct_motoristas`, `ct_viagens`, `ct_viagem_equipamentos`, `ct_viagem_eventos`.
 
-## Pontos de segurança que exigem revisão
+## Segurança e autorização
 
-O Security Advisor reportou:
+O Security Advisor reportou cinco tabelas com RLS ativo e sem políticas:
 
-1. Cinco tabelas com RLS ativo e sem políticas:
-   - `central_frota_auditoria`
-   - `ct_viagem_equipamentos`
-   - `ct_viagem_eventos`
-   - `platform_admin_sessoes_dispositivo`
-   - `platform_admins`
+- `central_frota_auditoria`
+- `ct_viagem_equipamentos`
+- `ct_viagem_eventos`
+- `platform_admin_sessoes_dispositivo`
+- `platform_admins`
 
-   A ausência de políticas normalmente nega acesso direto via RLS. Para `platform_admins` e `platform_admin_sessoes_dispositivo`, isso pode ser deliberado, pois a aplicação utiliza funções SECURITY DEFINER para operações controladas. As tabelas de eventos também precisam ser verificadas contra o fluxo de escrita do backend.
+A consulta ao catálogo confirmou que não há políticas nessas tabelas. A ausência de políticas nega o acesso direto por roles sujeitas a RLS. A inspeção dos fluxos indica que:
+- `platform_admins` e `platform_admin_sessoes_dispositivo` são consultadas/alteradas por funções SECURITY DEFINER de sessão/admin.
+- `ct_viagem_equipamentos` e `ct_viagem_eventos` foram concebidas para ingestão por endpoints confiáveis; não criar acesso direto de usuário sem mapear o fluxo.
+- `central_frota_auditoria` deve permanecer sem escrita direta por usuários; validar se todas as leituras também são feitas pelo backend autorizado.
 
-2. Quatro funções SECURITY DEFINER expostas para execução por usuários autenticados:
-   - `public.is_platform_admin()`
-   - `public.registrar_dispositivo_acesso(text,text,text)`
-   - `public.registrar_sessao_dispositivo(text)`
-   - `public.verificar_sessao_dispositivo(text)`
+### Funções SECURITY DEFINER acessíveis a authenticated
 
-   As três funções de dispositivo validam o usuário autenticado, o identificador do dispositivo e o vínculo com empresa; a função de administrador verifica a tabela de administradores. Não revogar permissões sem antes confirmar os chamadores no código da aplicação. A função privada `private.saas_is_platform_admin()` também existe e é usada pelas políticas RLS.
+O Advisor encontrou quatro funções RPC públicas. Inspecionamos suas definições atuais:
 
-3. A proteção de senhas comprometidas do Supabase Auth aparece desabilitada. É uma configuração do Auth, não uma migration SQL comum.
+- `public.is_platform_admin()`: verifica `auth.uid()` contra `platform_admins`; não recebe identidade de usuário como parâmetro.
+- `public.registrar_dispositivo_acesso(text,text,text)`: exige usuário autenticado, valida tamanho do identificador, consulta o vínculo ativo e respeita bloqueio do dispositivo. Usa apenas o usuário do JWT para identificar o chamador.
+- `public.registrar_sessao_dispositivo(text)`: exige usuário autenticado, valida identificador e grava a sessão do próprio usuário, inclusive fluxo separado para administrador da plataforma.
+- `public.verificar_sessao_dispositivo(text)`: exige usuário autenticado e verifica a sessão vinculada ao próprio usuário.
+
+A exposição dessas quatro RPCs é aparentemente intencional para os fluxos de login e controle de dispositivo; o alerta do Advisor não significa, isoladamente, vulnerabilidade. Manter a verificação de `auth.uid()`, `search_path` fixo e validações dos parâmetros. Não revogar EXECUTE sem mapear todos os chamadores da aplicação. A função privada `private.saas_is_platform_admin()` também existe e é usada pelas políticas RLS.
+
+A proteção de senhas comprometidas do Supabase Auth aparece desabilitada. É uma configuração do Auth, não uma migration SQL comum; avaliar sua ativação separadamente para evitar confundir a mudança com o trabalho de baseline.
+
+## Políticas RLS por tabela
+
+O catálogo mostrou políticas em 24 das 29 tabelas. As cinco tabelas sem políticas estão listadas acima. As tabelas com políticas incluem:
+- Administração SaaS: `empresas`, `planos`, `assinaturas`, `instancias`, `eventos_provisionamento`, `auditoria_plataforma`.
+- Tenant e unidades: `empresa_membros`, `unidades`, `usuarios_unidades`.
+- Operação: `ordens_servico`, `pecas_catalogo`, `estoque_movimentacoes`, `frotas`, `componentes_frota`, `instalacoes_frota`, `movimentacoes_componentes_frota`, `transferencias_componentes_frota`, `historico_edicoes`, `central_maps_files`.
+- Dispositivos e transporte: `dispositivos_acesso`, `sessoes_dispositivo_ativas`, `ct_dispositivos`, `ct_motoristas`, `ct_viagens`.
+
+As policies foram consultadas por nome e comando; a revisão de autorização por perfil ainda exige testes com usuários de cada papel em uma instância descartável.
 
 ## Alertas de desempenho
 
@@ -73,16 +89,28 @@ As 14 versões registradas no banco sem arquivo correspondente na branch são:
 20261206184337_add_actor_email_to_platform_audit
 ```
 
-A migration `20261208005324_restrict_internal_audit_trigger_functions` já está sincronizada entre o banco de testes e a branch.
+A migration `20261208005324_restrict_internal_audit_trigger_functions` já está sincronizada entre o banco de testes e a branch. A verificação pós-aplicação confirmou que as duas funções de trigger continuam anexadas e que a execução direta foi revogada de `PUBLIC`, `anon`, `authenticated` e `service_role`; o owner `postgres` mantém a permissão necessária.
+
+## Dependências conhecidas para uma baseline
+
+As migrations SaaS atualmente presentes não formam, sozinhas, uma sequência inicial completa:
+- A migration de membros/unidades depende de `public.empresas`, schema `private` e helper `private.saas_is_platform_admin_user` já existentes.
+- A RPC de vínculo depende de `private.saas_is_platform_admin_user` e de `auditoria_plataforma`.
+- O schema operacional depende de `empresas`, `unidades`, `empresa_membros` e usuários Auth.
+- As policies tenant dependem dos helpers privados criados na fundação e de todas as tabelas operacionais.
+- O isolamento de Storage depende do bucket e das tabelas/helpers anteriores.
+
+Portanto, uma baseline não pode ser criada apenas concatenando os oito arquivos visíveis. Primeiro é necessário recuperar ou reproduzir com validação os objetos da fundação ausente: schema `private`, tabelas SaaS centrais, RPCs de administração/provisionamento, funções auxiliares, grants e policies iniciais.
 
 ## Próximas etapas seguras
 
-1. Obter um dump completo e reproduzível do schema atual do projeto de testes, incluindo funções, triggers, policies, grants, índices, constraints e extensões.
-2. Separar explicitamente os objetos SaaS dos objetos operacionais que também existem nesse banco.
-3. Comparar o dump com os arquivos de migration existentes e recuperar o máximo possível do histórico original.
-4. Montar uma baseline para um banco novo e vazio, em ambiente descartável, e testar a reconstrução antes de qualquer sincronização do banco de testes.
-5. Não executar a baseline no banco de testes atual e não tocar no Supabase operacional/produção sem autorização expressa.
+1. Recuperar o SQL exato das 14 migrations a partir de qualquer histórico/backup disponível; se impossível, reconstruir objeto por objeto a partir dos catálogos do banco de testes.
+2. Exportar um dump completo do schema atual do projeto de testes, incluindo funções, triggers, policies, grants, índices, constraints, extensões e configurações relevantes do Storage.
+3. Separar explicitamente os objetos SaaS dos objetos operacionais que também existem nesse banco.
+4. Gerar uma baseline em pasta/branch isolada e testar a reconstrução em projeto Supabase descartável e vazio.
+5. Comparar estrutura e comportamento do banco reconstruído com o banco de testes atual, incluindo autenticação por e-mail/senha, cadastro de empresa/usuários, planos, assinaturas, auditoria e provisionamento.
+6. Não executar a baseline no banco de testes atual e não tocar no Supabase operacional/produção sem autorização expressa.
 
 ## Limitações desta leitura
 
-O inventário foi obtido por consultas de catálogo e pelos Advisors. Não substitui um dump SQL integral nem valida todos os caminhos de execução da aplicação. Nenhuma tabela, dado, política, função ou configuração foi alterada durante esta leitura.
+O inventário foi obtido por consultas de catálogo, inspeção das quatro funções públicas SECURITY DEFINER e pelos Advisors. Não substitui um dump SQL integral nem valida todos os caminhos de execução da aplicação. Nenhuma tabela, dado, política, função ou configuração foi alterada durante esta leitura.
