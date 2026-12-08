@@ -49,3 +49,15 @@ A criação das tabelas é complementada por estes arquivos existentes:
 - As tabelas `ct_viagem_equipamentos`, `ct_viagem_eventos` e `central_frota_auditoria` não têm policies RLS no estado atual; isso deve ser preservado e validado com chamadas diretas e endpoints confiáveis.
 - Não foram feitos testes funcionais com usuários reais nesta etapa.
 - Não foi alterado o banco SaaS de testes, o banco operacional, a produção ou qualquer deployment.
+
+## RLS e triggers observados no estado atual
+
+As 18 tabelas operacionais estão com RLS habilitado. A consulta ao catálogo encontrou 36 policies distribuídas em 15 tabelas; três tabelas permanecem sem policies:
+
+- `central_frota_auditoria`
+- `ct_viagem_equipamentos`
+- `ct_viagem_eventos`
+
+As 36 policies existentes são destinadas a `authenticated`. A ausência de policies nas três tabelas acima significa que o acesso direto sujeito a RLS permanece bloqueado; não criar policies permissivas sem mapear os endpoints confiáveis.
+
+A consulta de triggers não internos anexados diretamente às 18 tabelas operacionais retornou zero triggers. Isso não prova ausência de auditoria: ela pode ocorrer por RPCs, Edge Functions ou backend. Antes de considerar a auditoria de frota completa, mapear os caminhos de escrita de frotas/componentes e confirmar onde `central_frota_auditoria` recebe registros.
