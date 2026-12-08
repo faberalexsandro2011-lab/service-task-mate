@@ -1,0 +1,41 @@
+-- REFERENCE SNAPSHOT ONLY — NOT A COMPLETE OR EXECUTABLE BASELINE
+-- Source: Supabase SaaS test project nkkawojpnjdlwqmxlsto
+-- Captured: 2026-12-08
+-- This file records catalog observations. Do not execute as migration.
+--
+-- Installed extensions (name | version | schema):
+-- pg_stat_statements | 1.11 | extensions
+-- pgcrypto           | 1.3  | extensions
+-- plpgsql            | 1.0  | pg_catalog
+-- supabase_vault     | 0.3.2| vault
+-- uuid-ossp          | 1.1  | extensions
+--
+-- Storage bucket configuration:
+-- id/name: central-maps
+-- type: STANDARD
+-- public: false
+-- file_size_limit: 209715200 bytes (200 MiB)
+-- allowed_mime_types: NULL (no explicit allow-list)
+-- versioning_status: DISABLED
+--
+-- Explicit schema ACLs observed (raw PostgreSQL ACL notation):
+-- private: {postgres=UC/postgres,authenticated=U/postgres,service_role=U/postgres}
+-- public: {pg_database_owner=UC/pg_database_owner,=U/pg_database_owner,postgres=U/pg_database_owner,anon=U/pg_database_owner,authenticated=U/pg_database_owner,service_role=U/pg_database_owner}
+-- storage: {supabase_admin=UC/supabase_admin,postgres=U*/supabase_admin,anon=U/supabase_admin,authenticated=U/supabase_admin,service_role=U/supabase_admin,supabase_storage_admin=U*C*/supabase_admin,dashboard_user=UC/supabase_admin}
+--
+-- Explicit table ACL pattern observed on 27 public tables:
+-- {postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}
+-- Exceptions:
+-- platform_admin_sessoes_dispositivo:
+-- {postgres=arwdDxtm/postgres,service_role=arwdDxtm/postgres}
+--
+-- Important interpretation:
+-- RLS is enabled on all 29 public tables, but table GRANTs and RLS are separate
+-- controls. The broad table ACL pattern above means row access is determined
+-- by the corresponding RLS policies. The baseline must review the effective
+-- policies for anon/authenticated and should prefer least-privilege GRANTs;
+-- do not copy these ACLs blindly into a new environment.
+--
+-- Note: raw ACL observations are a point-in-time record, not a security
+-- recommendation. Supabase-managed schemas/roles/extensions should be
+-- provisioned by Supabase rather than recreated from this file.
