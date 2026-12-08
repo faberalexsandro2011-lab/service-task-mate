@@ -52,6 +52,19 @@ A exposição dessas quatro RPCs é aparentemente intencional para os fluxos de 
 
 A proteção de senhas comprometidas do Supabase Auth aparece desabilitada. É uma configuração do Auth, não uma migration SQL comum; avaliar sua ativação separadamente para evitar confundir a mudança com o trabalho de baseline.
 
+## Extensões, privilégios e Storage
+
+A leitura complementar do catálogo registrou:
+
+- Extensões instaladas: `pg_stat_statements` 1.11, `pgcrypto` 1.3, `plpgsql` 1.0, `supabase_vault` 0.3.2 e `uuid-ossp` 1.1.
+- Schemas não internos observados: `auth`, `extensions`, `graphql`, `graphql_public`, `private`, `public`, `realtime`, `storage`, `supabase_migrations` e `vault`.
+- Bucket do Storage: `central-maps`, privado (`public=false`), limite de 209.715.200 bytes (200 MiB), sem lista explícita de MIME types.
+- Não foram encontradas sequences nos schemas `public`, `private` ou `storage` na consulta ao catálogo.
+- Os privilégios padrão do schema `public` incluem permissões amplas de tabela para `anon`, `authenticated` e `service_role`, além de EXECUTE em funções. A aplicação depende das políticas RLS para restringir o acesso às linhas; portanto, uma baseline deve reproduzir e testar os grants e as policies em conjunto, nunca presumir que RLS substitui GRANT.
+- A tabela `platform_admin_sessoes_dispositivo` não concede privilégios diretos de tabela a `anon`/ `authenticated` na verificação por `has_table_privilege`; `service_role` tem acesso. A tabela `platform_admins` não possui policies, então o RLS bloqueia acesso direto por roles sujeitas a RLS, mesmo quando há privilégios SQL.
+
+Esses dados são observações do ambiente de testes, não recomendação para ampliar permissões em novas instalações. A baseline deve declarar explicitamente os grants mínimos e validar que tabelas sem policies continuem inacessíveis por chamadas diretas.
+
 ## Políticas RLS por tabela
 
 O catálogo mostrou políticas em 24 das 29 tabelas. As cinco tabelas sem políticas estão listadas acima. As tabelas com políticas incluem:
