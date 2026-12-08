@@ -28,6 +28,19 @@ Deno.serve(async (req: Request) => {
 
   let body: Record<string, unknown>;
   try { body = await req.json(); } catch { return reply({ ok: false, error: "Solicitação inválida." }, 400); }
+  const actorId = authData.user.id;
+  const actorEmail = authData.user.email ?? null;
+  const audit = async (acao: string, userId: string, metadados: Record<string, unknown>) =>
+    admin.from("auditoria_plataforma").insert({
+      ator_id: actorId,
+      ator_email: actorEmail,
+      acao,
+      entidade_tipo: "usuario",
+      entidade_id: userId,
+      resultado: "sucesso",
+      metadados_minimos: metadados,
+    });
+
   const action = String(body.action ?? "");
 
   if (action === "list") {
@@ -79,6 +92,17 @@ Deno.serve(async (req: Request) => {
       await admin.auth.admin.deleteUser(created.user.id);
       return reply({ ok: false, error: "Não foi possível vincular o usuário à empresa. A criação foi cancelada." }, 500);
     }
+    const { error: auditError } = await audit("cadastrar_usuario", created.user.id, {
+      email,
+      nome,
+      empresa_id: empresaId,
+      papel_empresa: papel,
+    });
+    if (auditError) {
+      await admin.from("empresa_membros").delete().eq("empresa_id", empresaId).eq("user_id", created.user.id);
+      await admin.auth.admin.deleteUser(created.user.id);
+      return reply({ ok: false, error: "Não foi possível registrar a auditoria. A criação do usuário foi cancelada." }, 500);
+    }
     return reply({ ok: true }, 201);
   }
 
@@ -89,13 +113,30 @@ Deno.serve(async (req: Request) => {
     const ativo = typeof body.ativo === "boolean" ? body.ativo : undefined;
     if (!empresaId || !userId || (papel === undefined && ativo === undefined)) return reply({ ok: false, error: "Dados incompletos." }, 400);
     if (papel !== undefined && !["admin", "gestor", "membro"].includes(papel)) return reply({ ok: false, error: "Perfil inválido." }, 400);
+    const { data: before, error: beforeError } = await admin.from("empresa_membros")
+      .select("papel_empresa,ativo").eq("empresa_id", empresaId).eq("user_id", userId).maybeSingle();
+    if (beforeError || !before) return reply({ ok: false, error: "Vínculo não encontrado. Confira a empresa e o usuário." }, 404);
+
     const patch: Record<string, unknown> = {};
     if (papel !== undefined) patch.papel_empresa = papel;
     if (ativo !== undefined) patch.ativo = ativo;
     const { data, error } = await admin.from("empresa_membros").update(patch)
       .eq("empresa_id", empresaId).eq("user_id", userId).select("user_id").maybeSingle();
     if (error || !data) return reply({ ok: false, error: "Não foi possível atualizar o vínculo. Confira a empresa e o usuário." }, 400);
-    return reply({ ok: true });
+
+    const actionName = ativo !== undefined && before.ativo !== ativo
+      ? (ativo ? "reativar_usuario" : "bloquear_usuario")
+      : papel !== undefined && before.papel_empresa !== papel
+        ? "alterar_perfil_usuario"
+        : "atualizar_vinculo_usuario";
+    const { error: auditError } = await audit(actionName, userId, {
+      empresa_id: empresaId,
+      papel_anterior: before.papel_empresa,
+      papel_novo: papel ?? before.papel_empresa,
+      ativo_anterior: before.ativo,
+      ativo_novo: ativo ?? before.ativo,
+    });
+    return reply({ ok: true, ...(auditError ? { aviso: "Alteração salva, mas não foi possível registrar a auditoria." } : {}) });
   }
   return reply({ ok: false, error: "Ação não reconhecida." }, 400);
 });
