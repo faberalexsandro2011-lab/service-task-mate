@@ -115,6 +115,25 @@ As migrations SaaS atualmente presentes não formam, sozinhas, uma sequência in
 
 Portanto, uma baseline não pode ser criada apenas concatenando os oito arquivos visíveis. Primeiro é necessário recuperar ou reproduzir com validação os objetos da fundação ausente: schema `private`, tabelas SaaS centrais, RPCs de administração/provisionamento, funções auxiliares, grants e policies iniciais.
 
+## Recuperação em branch histórica: achado e ressalvas
+
+Foi localizada na branch `feature/comercial-multiempresa` uma sequência SaaS antiga com cinco arquivos relacionados:
+
+- `20261102084646_create_saas_control_plane_core.sql`
+- `20261103015958_saas_assinaturas_admin_policies.sql`
+- `20261104010536_saas_provisioning_review_statuses.sql`
+- `20261201221033_saas_security_atomic_provisioning_audit.sql`
+- `20261201221708_saas_admin_mutations_atomic.sql`
+
+Essa sequência é útil como referência histórica de estrutura e de regras de negócio, mas **não pode ser reaproveitada como baseline**:
+- O próprio primeiro arquivo se identifica como “Reconstructed baseline”, não como exportação original.
+- As policies e funções antigas usam um UUID de administrador fixo que não corresponde a nenhum dos administradores atuais em `platform_admins`.
+- A migration de segurança exige MFA AAL2, em desacordo com a decisão atual do produto de usar somente e-mail e senha.
+- A sequência antiga contém versões de policies, funções e operações atômicas anteriores às correções atuais.
+- O conjunto não cobre toda a fundação atual, incluindo o modelo de identidade de administrador e o schema privado no formato atual.
+
+A comparação confirmou que as colunas atuais de `empresas`, `planos` e `assinaturas` coincidem com as estruturas básicas daquele arquivo antigo, mas isso não prova equivalência dos demais objetos nem das regras de autorização. Os arquivos antigos devem permanecer apenas como fonte de comparação; não copiá-los para a branch atual nem executá-los no projeto de testes.
+
 ## Snapshots de referência já salvos na branch
 
 Os seguintes arquivos foram extraídos por consultas de catálogo no banco SaaS de testes e conferidos no GitHub:
