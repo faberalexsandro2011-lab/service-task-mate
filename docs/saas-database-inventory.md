@@ -73,7 +73,7 @@ O catálogo mostrou políticas em 24 das 29 tabelas. As cinco tabelas sem polít
 - Operação: `ordens_servico`, `pecas_catalogo`, `estoque_movimentacoes`, `frotas`, `componentes_frota`, `instalacoes_frota`, `movimentacoes_componentes_frota`, `transferencias_componentes_frota`, `historico_edicoes`, `central_maps_files`.
 - Dispositivos e transporte: `dispositivos_acesso`, `sessoes_dispositivo_ativas`, `ct_dispositivos`, `ct_motoristas`, `ct_viagens`.
 
-As policies foram consultadas por nome e comando; a revisão de autorização por perfil ainda exige testes com usuários de cada papel em uma instância descartável. A leitura de ACLs explícitas confirmou grants amplos para `anon` e `authenticated` na maioria das tabelas públicas; isso não ignora o RLS, mas reforça a necessidade de testar cada policy com os papéis reais e considerar grants mínimos na baseline, sem alterar o banco atual.
+As policies foram consultadas por nome e comando; a revisão de autorização por perfil ainda exige testes com usuários de cada papel em uma instância descartável. A leitura de ACLs explícitas confirmou grants amplos para `anon` e `authenticated` na maioria das tabelas públicas. A conferência direta de `pg_policies` retornou 59 policies públicas, todas destinadas exclusivamente a `{authenticated}`; nenhuma policy pública/anon foi encontrada. Assim, embora `anon` tenha grants SQL em muitas tabelas, o RLS atualmente bloqueia o acesso direto desse papel. A baseline deve preferir grants mínimos e preservar essa ausência de policies para `anon`, validando o comportamento antes de qualquer mudança.
 
 ## Alertas de desempenho
 
