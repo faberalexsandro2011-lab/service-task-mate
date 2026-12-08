@@ -30,8 +30,8 @@ CREATE OR REPLACE FUNCTION private.saas_is_platform_admin_user(p_user_id uuid)
 AS $function$
   select exists (select 1 from public.platform_admins a where a.user_id = p_user_id);
 $function$
-REVOKE ALL ON FUNCTION private.saas_is_platform_admin_user(p_user_id uuid) FROM PUBLIC, anon, authenticated, service_role;
-GRANT EXECUTE ON FUNCTION private.saas_is_platform_admin_user(p_user_id uuid) TO authenticated, service_role;
+REVOKE ALL ON FUNCTION private.saas_is_platform_admin_user(uuid) FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION private.saas_is_platform_admin_user(uuid) TO authenticated, service_role;
 
 CREATE OR REPLACE FUNCTION private.saas_user_can_create_os(p_empresa_id uuid, p_unidade_id uuid)
  RETURNS boolean
@@ -42,8 +42,8 @@ AS $function$
   SELECT private.saas_user_is_company_admin(p_empresa_id)
      OR private.saas_user_has_unit_role(p_empresa_id,p_unidade_id,ARRAY['admin_unidade','gestor','gestor_os']);
 $function$
-REVOKE ALL ON FUNCTION private.saas_user_can_create_os(p_empresa_id uuid, p_unidade_id uuid) FROM PUBLIC, anon, authenticated, service_role;
-GRANT EXECUTE ON FUNCTION private.saas_user_can_create_os(p_empresa_id uuid, p_unidade_id uuid) TO authenticated;
+REVOKE ALL ON FUNCTION private.saas_user_can_create_os(uuid, uuid) FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION private.saas_user_can_create_os(uuid, uuid) TO authenticated;
 
 CREATE OR REPLACE FUNCTION private.saas_user_can_manage_company(p_empresa_id uuid)
  RETURNS boolean
@@ -59,8 +59,8 @@ AS $function$
       AND em.papel_empresa IN ('proprietario','admin','gestor')
   );
 $function$
-REVOKE ALL ON FUNCTION private.saas_user_can_manage_company(p_empresa_id uuid) FROM PUBLIC, anon, authenticated, service_role;
-GRANT EXECUTE ON FUNCTION private.saas_user_can_manage_company(p_empresa_id uuid) TO authenticated;
+REVOKE ALL ON FUNCTION private.saas_user_can_manage_company(uuid) FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION private.saas_user_can_manage_company(uuid) TO authenticated;
 
 CREATE OR REPLACE FUNCTION private.saas_user_can_manage_fleet(p_empresa_id uuid, p_unidade_id uuid)
  RETURNS boolean
@@ -71,8 +71,8 @@ AS $function$
   SELECT private.saas_user_is_company_admin(p_empresa_id)
      OR private.saas_user_has_unit_role(p_empresa_id,p_unidade_id,ARRAY['admin_unidade','gestor','tecnico']);
 $function$
-REVOKE ALL ON FUNCTION private.saas_user_can_manage_fleet(p_empresa_id uuid, p_unidade_id uuid) FROM PUBLIC, anon, authenticated, service_role;
-GRANT EXECUTE ON FUNCTION private.saas_user_can_manage_fleet(p_empresa_id uuid, p_unidade_id uuid) TO authenticated;
+REVOKE ALL ON FUNCTION private.saas_user_can_manage_fleet(uuid, uuid) FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION private.saas_user_can_manage_fleet(uuid, uuid) TO authenticated;
 
 CREATE OR REPLACE FUNCTION private.saas_user_can_manage_stock(p_empresa_id uuid, p_unidade_id uuid)
  RETURNS boolean
@@ -83,8 +83,8 @@ AS $function$
   SELECT private.saas_user_is_company_admin(p_empresa_id)
      OR private.saas_user_has_unit_role(p_empresa_id,p_unidade_id,ARRAY['admin_unidade','gestor']);
 $function$
-REVOKE ALL ON FUNCTION private.saas_user_can_manage_stock(p_empresa_id uuid, p_unidade_id uuid) FROM PUBLIC, anon, authenticated, service_role;
-GRANT EXECUTE ON FUNCTION private.saas_user_can_manage_stock(p_empresa_id uuid, p_unidade_id uuid) TO authenticated;
+REVOKE ALL ON FUNCTION private.saas_user_can_manage_stock(uuid, uuid) FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION private.saas_user_can_manage_stock(uuid, uuid) TO authenticated;
 
 CREATE OR REPLACE FUNCTION private.saas_user_can_manage_unit(p_empresa_id uuid, p_unidade_id uuid)
  RETURNS boolean
@@ -95,8 +95,8 @@ AS $function$
   SELECT private.saas_user_is_company_admin(p_empresa_id)
      OR private.saas_user_has_unit_role(p_empresa_id,p_unidade_id,ARRAY['admin_unidade','gestor']);
 $function$
-REVOKE ALL ON FUNCTION private.saas_user_can_manage_unit(p_empresa_id uuid, p_unidade_id uuid) FROM PUBLIC, anon, authenticated, service_role;
-GRANT EXECUTE ON FUNCTION private.saas_user_can_manage_unit(p_empresa_id uuid, p_unidade_id uuid) TO authenticated;
+REVOKE ALL ON FUNCTION private.saas_user_can_manage_unit(uuid, uuid) FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION private.saas_user_can_manage_unit(uuid, uuid) TO authenticated;
 
 CREATE OR REPLACE FUNCTION private.saas_user_can_read_os(p_empresa_id uuid, p_unidade_id uuid, p_tecnico_id uuid, p_tecnico_email text)
  RETURNS boolean
@@ -127,8 +127,8 @@ AS $function$
        )
      );
 $function$
-REVOKE ALL ON FUNCTION private.saas_user_can_read_os(p_empresa_id uuid, p_unidade_id uuid, p_tecnico_id uuid, p_tecnico_email text) FROM PUBLIC, anon, authenticated, service_role;
-GRANT EXECUTE ON FUNCTION private.saas_user_can_read_os(p_empresa_id uuid, p_unidade_id uuid, p_tecnico_id uuid, p_tecnico_email text) TO authenticated;
+REVOKE ALL ON FUNCTION private.saas_user_can_read_os(uuid, uuid, uuid, text) FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION private.saas_user_can_read_os(uuid, uuid, uuid, text) TO authenticated;
 
 CREATE OR REPLACE FUNCTION private.saas_user_can_read_unit(p_empresa_id uuid, p_unidade_id uuid)
  RETURNS boolean
@@ -151,8 +151,8 @@ AS $function$
        )
      );
 $function$
-REVOKE ALL ON FUNCTION private.saas_user_can_read_unit(p_empresa_id uuid, p_unidade_id uuid) FROM PUBLIC, anon, authenticated, service_role;
-GRANT EXECUTE ON FUNCTION private.saas_user_can_read_unit(p_empresa_id uuid, p_unidade_id uuid) TO authenticated;
+REVOKE ALL ON FUNCTION private.saas_user_can_read_unit(uuid, uuid) FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION private.saas_user_can_read_unit(uuid, uuid) TO authenticated;
 
 CREATE OR REPLACE FUNCTION private.saas_user_can_transfer_fleet(p_empresa_id uuid, p_unidade_id uuid)
  RETURNS boolean
@@ -170,8 +170,8 @@ AS $function$
      )
      OR private.saas_user_has_unit_role(p_empresa_id,p_unidade_id,ARRAY['admin_unidade','gestor']);
 $function$
-REVOKE ALL ON FUNCTION private.saas_user_can_transfer_fleet(p_empresa_id uuid, p_unidade_id uuid) FROM PUBLIC, anon, authenticated, service_role;
-GRANT EXECUTE ON FUNCTION private.saas_user_can_transfer_fleet(p_empresa_id uuid, p_unidade_id uuid) TO authenticated;
+REVOKE ALL ON FUNCTION private.saas_user_can_transfer_fleet(uuid, uuid) FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION private.saas_user_can_transfer_fleet(uuid, uuid) TO authenticated;
 
 CREATE OR REPLACE FUNCTION private.saas_user_has_unit_role(p_empresa_id uuid, p_unidade_id uuid, p_roles text[])
  RETURNS boolean
@@ -190,8 +190,8 @@ AS $function$
          AND uu.perfil = ANY(p_roles)
      );
 $function$
-REVOKE ALL ON FUNCTION private.saas_user_has_unit_role(p_empresa_id uuid, p_unidade_id uuid, p_roles text[]) FROM PUBLIC, anon, authenticated, service_role;
-GRANT EXECUTE ON FUNCTION private.saas_user_has_unit_role(p_empresa_id uuid, p_unidade_id uuid, p_roles text[]) TO authenticated;
+REVOKE ALL ON FUNCTION private.saas_user_has_unit_role(uuid, uuid, text[]) FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION private.saas_user_has_unit_role(uuid, uuid, text[]) TO authenticated;
 
 CREATE OR REPLACE FUNCTION private.saas_user_is_company_admin(p_empresa_id uuid)
  RETURNS boolean
@@ -209,8 +209,8 @@ AS $function$
          AND em.papel_empresa IN ('proprietario', 'admin')
      );
 $function$
-REVOKE ALL ON FUNCTION private.saas_user_is_company_admin(p_empresa_id uuid) FROM PUBLIC, anon, authenticated, service_role;
-GRANT EXECUTE ON FUNCTION private.saas_user_is_company_admin(p_empresa_id uuid) TO authenticated;
+REVOKE ALL ON FUNCTION private.saas_user_is_company_admin(uuid) FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION private.saas_user_is_company_admin(uuid) TO authenticated;
 
 CREATE OR REPLACE FUNCTION private.saas_user_is_company_member(p_empresa_id uuid)
  RETURNS boolean
@@ -227,8 +227,8 @@ AS $function$
          AND em.ativo = true
      );
 $function$
-REVOKE ALL ON FUNCTION private.saas_user_is_company_member(p_empresa_id uuid) FROM PUBLIC, anon, authenticated, service_role;
-GRANT EXECUTE ON FUNCTION private.saas_user_is_company_member(p_empresa_id uuid) TO authenticated;
+REVOKE ALL ON FUNCTION private.saas_user_is_company_member(uuid) FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION private.saas_user_is_company_member(uuid) TO authenticated;
 
 CREATE OR REPLACE FUNCTION public.is_platform_admin()
  RETURNS boolean
@@ -321,8 +321,8 @@ BEGIN
   RETURN jsonb_build_object('permitido', true);
 END;
 $function$
-REVOKE ALL ON FUNCTION public.registrar_dispositivo_acesso(p_device_id text, p_nome_dispositivo text, p_user_agent text) FROM PUBLIC, anon, authenticated, service_role;
-GRANT EXECUTE ON FUNCTION public.registrar_dispositivo_acesso(p_device_id text, p_nome_dispositivo text, p_user_agent text) TO authenticated, service_role;
+REVOKE ALL ON FUNCTION public.registrar_dispositivo_acesso(text, text, text) FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.registrar_dispositivo_acesso(text, text, text) TO authenticated, service_role;
 
 CREATE OR REPLACE FUNCTION public.registrar_sessao_dispositivo(p_device_id text)
  RETURNS jsonb
@@ -366,8 +366,8 @@ BEGIN
   RETURN jsonb_build_object('permitido', true);
 END;
 $function$
-REVOKE ALL ON FUNCTION public.registrar_sessao_dispositivo(p_device_id text) FROM PUBLIC, anon, authenticated, service_role;
-GRANT EXECUTE ON FUNCTION public.registrar_sessao_dispositivo(p_device_id text) TO authenticated, service_role;
+REVOKE ALL ON FUNCTION public.registrar_sessao_dispositivo(text) FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.registrar_sessao_dispositivo(text) TO authenticated, service_role;
 
 CREATE OR REPLACE FUNCTION public.saas_admin_salvar_assinatura(p_payload jsonb, p_assinatura_id uuid, p_ator_id uuid)
  RETURNS jsonb
@@ -415,8 +415,8 @@ begin
   return jsonb_build_object('ok',true,'id',v_id);
 end;
 $function$
-REVOKE ALL ON FUNCTION public.saas_admin_salvar_assinatura(p_payload jsonb, p_assinatura_id uuid, p_ator_id uuid) FROM PUBLIC, anon, authenticated, service_role;
-GRANT EXECUTE ON FUNCTION public.saas_admin_salvar_assinatura(p_payload jsonb, p_assinatura_id uuid, p_ator_id uuid) TO service_role;
+REVOKE ALL ON FUNCTION public.saas_admin_salvar_assinatura(jsonb, uuid, uuid) FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.saas_admin_salvar_assinatura(jsonb, uuid, uuid) TO service_role;
 
 CREATE OR REPLACE FUNCTION public.saas_admin_salvar_empresa(p_payload jsonb, p_ator_id uuid)
  RETURNS jsonb
@@ -449,8 +449,8 @@ begin
   return jsonb_build_object('ok',true,'id',v_id);
 end;
 $function$
-REVOKE ALL ON FUNCTION public.saas_admin_salvar_empresa(p_payload jsonb, p_ator_id uuid) FROM PUBLIC, anon, authenticated, service_role;
-GRANT EXECUTE ON FUNCTION public.saas_admin_salvar_empresa(p_payload jsonb, p_ator_id uuid) TO authenticated, service_role;
+REVOKE ALL ON FUNCTION public.saas_admin_salvar_empresa(jsonb, uuid) FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.saas_admin_salvar_empresa(jsonb, uuid) TO authenticated, service_role;
 
 CREATE OR REPLACE FUNCTION public.saas_admin_salvar_plano(p_payload jsonb, p_plano_id uuid, p_ator_id uuid)
  RETURNS jsonb
@@ -490,8 +490,8 @@ begin
   return jsonb_build_object('ok',true,'id',v_id);
 end;
 $function$
-REVOKE ALL ON FUNCTION public.saas_admin_salvar_plano(p_payload jsonb, p_plano_id uuid, p_ator_id uuid) FROM PUBLIC, anon, authenticated, service_role;
-GRANT EXECUTE ON FUNCTION public.saas_admin_salvar_plano(p_payload jsonb, p_plano_id uuid, p_ator_id uuid) TO service_role;
+REVOKE ALL ON FUNCTION public.saas_admin_salvar_plano(jsonb, uuid, uuid) FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.saas_admin_salvar_plano(jsonb, uuid, uuid) TO service_role;
 
 CREATE OR REPLACE FUNCTION public.saas_admin_vincular_membro_empresa(p_empresa_id uuid, p_user_id uuid, p_papel_empresa text, p_ator_id uuid)
  RETURNS jsonb
@@ -544,8 +544,8 @@ BEGIN
   );
 END;
 $function$
-REVOKE ALL ON FUNCTION public.saas_admin_vincular_membro_empresa(p_empresa_id uuid, p_user_id uuid, p_papel_empresa text, p_ator_id uuid) FROM PUBLIC, anon, authenticated, service_role;
-GRANT EXECUTE ON FUNCTION public.saas_admin_vincular_membro_empresa(p_empresa_id uuid, p_user_id uuid, p_papel_empresa text, p_ator_id uuid) TO service_role;
+REVOKE ALL ON FUNCTION public.saas_admin_vincular_membro_empresa(uuid, uuid, text, uuid) FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.saas_admin_vincular_membro_empresa(uuid, uuid, text, uuid) TO service_role;
 
 CREATE OR REPLACE FUNCTION public.saas_auditar_mutacao_plataforma()
  RETURNS trigger
@@ -696,8 +696,8 @@ begin
   return jsonb_build_object('ok',true,'status',v_next_status,'event_id',p_event_id,'empresa_id',v_event.empresa_id);
 end;
 $function$
-REVOKE ALL ON FUNCTION public.saas_revisar_provisionamento_atomico(p_event_id uuid, p_decisao text, p_ator_id uuid) FROM PUBLIC, anon, authenticated, service_role;
-GRANT EXECUTE ON FUNCTION public.saas_revisar_provisionamento_atomico(p_event_id uuid, p_decisao text, p_ator_id uuid) TO service_role;
+REVOKE ALL ON FUNCTION public.saas_revisar_provisionamento_atomico(uuid, text, uuid) FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.saas_revisar_provisionamento_atomico(uuid, text, uuid) TO service_role;
 
 CREATE OR REPLACE FUNCTION public.saas_solicitar_provisionamento_atomico(p_empresa_id uuid, p_ator_id uuid, p_idempotency_key text)
  RETURNS jsonb
@@ -738,8 +738,8 @@ begin
   return jsonb_build_object('ok',true,'repeated',false,'event_id',v_event.id,'status',v_event.status);
 end;
 $function$
-REVOKE ALL ON FUNCTION public.saas_solicitar_provisionamento_atomico(p_empresa_id uuid, p_ator_id uuid, p_idempotency_key text) FROM PUBLIC, anon, authenticated, service_role;
-GRANT EXECUTE ON FUNCTION public.saas_solicitar_provisionamento_atomico(p_empresa_id uuid, p_ator_id uuid, p_idempotency_key text) TO service_role;
+REVOKE ALL ON FUNCTION public.saas_solicitar_provisionamento_atomico(uuid, uuid, text) FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.saas_solicitar_provisionamento_atomico(uuid, uuid, text) TO service_role;
 
 CREATE OR REPLACE FUNCTION public.set_provisioning_event_actor()
  RETURNS trigger
@@ -814,5 +814,5 @@ BEGIN
   );
 END;
 $function$
-REVOKE ALL ON FUNCTION public.verificar_sessao_dispositivo(p_device_id text) FROM PUBLIC, anon, authenticated, service_role;
-GRANT EXECUTE ON FUNCTION public.verificar_sessao_dispositivo(p_device_id text) TO authenticated, service_role;
+REVOKE ALL ON FUNCTION public.verificar_sessao_dispositivo(text) FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.verificar_sessao_dispositivo(text) TO authenticated, service_role;
